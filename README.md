@@ -58,7 +58,9 @@ con `notebooks/run_tests.py`.
 7. (Opcional) Correr `notebooks/bronze/03_ingest_holidays.py` → `bronze.holidays_raw`.
 8. Correr `notebooks/silver/build_silver.py` con `unit` = `flights`, luego `weather` y `holidays`
    (estas dos pueden ir en paralelo). Controles en `silver.dq_results`.
-9. Ejecutar el Job (pendiente de definir).
+9. Correr `notebooks/gold/build_gold.py` con `unit=star` y luego `unit=ml`.
+10. Correr `notebooks/gold/analytics_queries.py` → las tres consultas de la consigna.
+11. Ejecutar el Job (pendiente de definir).
 
 ## Decisiones
 
@@ -126,6 +128,43 @@ con `notebooks/run_tests.py`.
   `error` hace fallar la tarea y frena gold; `warn` sólo se registra. Bloqueantes: claves únicas,
   conciliación de filas con bronze, horario programado válido, aerolínea existente, y aeropuertos
   resueltos y existentes con tolerancia `dq_max_unresolved_ratio` (1 %).
+
+### Gold A · Modelo estrella
+
+- **Grano:** `fact_flights` = un vuelo programado (`flight_id`), incluidos cancelados y desviados.
+- **Dimensiones:** `dim_date` (clave natural `yyyymmdd`, feriados nacionales y distancia al feriado),
+  `dim_airline`, `dim_airport` (rol origen y destino) y `dim_weather` (combinaciones de categorías).
+- **Claves:** sustitutas estables (hash del IATA, misma clave en cada corrida); `date_key` natural.
+  Cada dimensión tiene miembro desconocido `-1`: los 519 vuelos con id de octubre sin resolver y los
+  vuelos sin clima se vinculan igual (integridad referencial total, controlada en cada corrida).
+- **Medidas:** retrasos de salida/llegada, `is_dep_delayed_15` / `is_arr_delayed_15` (nulos si el vuelo no
+  salió / no llegó, para que `AVG()` dé la tasa correcta), cancelado, desviado, minutos por causa.
+- **Clima:** precipitación por intensidad AMS (sin < 0,1 mm/h; leve < 2,5; moderada ≤ 7,6; fuerte > 7,6),
+  viento a 10 m (calmo < 20 km/h; moderado < 40; fuerte ≥ 40) y nieve sí/no. Temperatura y viento de la
+  hora de salida; precipitación y nieve de `obs_time` = hora de salida + 1 (acumulado de la hora que
+  contiene la salida). Vuelos de orígenes fuera del top 50 → `weather_key = -1` ("Sin dato"): siguen en el
+  hecho y cuentan en las consultas 1 y 3; la 2 los excluye.
+- **Documentación y acceso:** comentarios de tabla y columna en Unity Catalog; `gold_readers` (parámetro)
+  recibe `USE CATALOG`, `USE SCHEMA` y `SELECT` sobre gold.
+
+### Gold B · Tabla de ML
+
+- **Población:** vuelos completados (ni cancelados ni desviados, con llegada informada) con clima en el origen.
+  `gold.ml_row_accounting` registra cuántos entran y cuántos se excluyen por cada motivo.
+- **Objetivo:** `label_arr_delay_15` = llegada con 15+ min de retraso.
+- **Predictoras:** calendario (mes, día, día de semana, fin de semana, feriado, distancia a feriados, horas
+  programadas), ruta y programación (aerolínea, origen, destino, distancia, duración programada), clima en
+  el origen (valores y categorías) e historial: vuelos y tasa de demora de aerolínea, origen y ruta en los
+  `ml_history_days` (28) días **anteriores**, sin incluir el día del vuelo.
+- **Sin fuga:** ninguna columna de operación real, estado final o causas es predictora; un control estático
+  (`ml_spec.leakage_problems`) corta antes de escribir y se repite como control de calidad.
+- **Particiones temporales:** train < `ml_validation_start` (1/9), validation hasta `ml_test_start` (1/11),
+  test desde ahí.
+- **Nulos y desbalance:** las tasas históricas quedan nulas cuando no hay historia (`has_full_history`
+  marca los primeros días del período); no se imputa ni se rebalancea en la tabla: se decide al entrenar
+  (la proporción de positivos queda registrada en `dq_results`).
+- **Diccionario de datos:** comentario por columna en Unity Catalog (descripción, origen, disponibilidad) y
+  la tabla `gold.ml_data_dictionary`, generados desde `vuelos.gold.ml_spec`.
 
 _Resto a documentar a medida que avanzamos (grano, claves, categorización de clima, particiones ML, cómputo, trigger…)._
 

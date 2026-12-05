@@ -24,6 +24,10 @@ class Settings:
     holidays_api_url: str
     dq_max_unresolved_ratio: float
     max_daily_api_weight: int
+    ml_validation_start: date
+    ml_test_start: date
+    ml_history_days: int
+    gold_readers: str
     max_minute_api_weight: int
     weather_batch_size: int
     extra: dict[str, Any] = field(default_factory=dict)
@@ -49,9 +53,9 @@ class Settings:
 
 
 def _coerce(key: str, value: Any) -> Any:
-    if key in ("start_date", "end_date") and isinstance(value, str):
+    if key in ("start_date", "end_date", "ml_validation_start", "ml_test_start") and isinstance(value, str):
         return date.fromisoformat(value)
-    if key in ("top_n_airports", "max_daily_api_weight", "max_minute_api_weight", "weather_batch_size") and isinstance(value, str):
+    if key in ("top_n_airports", "max_daily_api_weight", "max_minute_api_weight", "weather_batch_size", "ml_history_days") and isinstance(value, str):
         return int(value)
     if key == "dq_max_unresolved_ratio" and isinstance(value, str):
         return float(value)
@@ -89,4 +93,6 @@ def load_settings(
 
     if settings.start_date > settings.end_date:
         raise ValueError("start_date no puede ser posterior a end_date")
+    if settings.ml_validation_start >= settings.ml_test_start:
+        raise ValueError("ml_validation_start debe ser anterior a ml_test_start")
     return settings

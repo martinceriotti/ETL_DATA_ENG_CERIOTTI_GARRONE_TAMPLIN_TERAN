@@ -39,7 +39,7 @@ print(f"Unidad: {unit} | catálogo: {settings.catalog} | rango: {settings.start_
 
 # COMMAND ----------
 
-run(spark, settings, batch_id, unit)
+results = run(spark, settings, batch_id, unit)  # asignado para que el notebook no imprima la lista
 
 # COMMAND ----------
 
