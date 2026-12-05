@@ -56,7 +56,9 @@ con `notebooks/run_tests.py`.
    `bronze.ingest_rejects`, `bronze.ingest_log`.
 6. Correr `notebooks/bronze/02_ingest_weather.py` → `bronze.weather_hourly_raw` (requiere el paso 5).
 7. (Opcional) Correr `notebooks/bronze/03_ingest_holidays.py` → `bronze.holidays_raw`.
-8. Ejecutar el Job (pendiente de definir).
+8. Correr `notebooks/silver/build_silver.py` con `unit` = `flights`, luego `weather` y `holidays`
+   (estas dos pueden ir en paralelo). Controles en `silver.dq_results`.
+9. Ejecutar el Job (pendiente de definir).
 
 ## Decisiones
 
@@ -101,6 +103,29 @@ con `notebooks/run_tests.py`.
   (`global = false`, p. ej. Lincoln's Birthday o Columbus Day, que no se observan en todos los estados).
   Qué cuenta como feriado para el análisis se decide en silver.
 - Mismo cliente HTTP con reintentos que el clima (`vuelos.common.http`) y misma auditoría.
+
+### Silver
+
+- **Tres unidades** (una tarea del Job cada una, mismo notebook con parámetro `unit`): `flights`
+  (airlines, airports, airport_code_map, flights), `weather` (weather_hourly) y `holidays`.
+- **Re-ejecución:** `flights` y `weather_hourly` reemplazan sólo `[start_date, end_date]` (`replaceWhere`);
+  procesar marzo no borra el resto del año. Las tablas chicas se reconstruyen completas.
+- **Octubre:** los ids numéricos de 5 dígitos se mapean a IATA en `silver.airport_code_map`. Cada firma de
+  vuelo (aerolínea, número, distancia) de octubre que coincide con una de otro mes vota id → IATA por
+  origen y destino; gana el más votado si tiene más de la mitad de los votos y ningún otro id reclama ese
+  IATA con más votos. `origin_code_status` / `destination_code_status` indican `IATA`, `MAPPED` o
+  `UNRESOLVED`, y se conservan los códigos originales.
+- **Horarios:** la fuente da horas locales `HHMM`; `scheduled_departure_ts` es `TIMESTAMP_NTZ` (hora local,
+  sin zona) y `2400` es 00:00 del día siguiente. El clima también está en hora local, así se unen por
+  aeropuerto + hora sin convertir zonas.
+- **Clima:** una fila por aeropuerto y hora; si una hora llegó en varias cargas, gana la más reciente.
+  `precipitation` y `snowfall` son el acumulado de la hora anterior a `obs_time` (se resuelve en gold).
+- **Feriados:** una fila por fecha y nombre (la API repite algunos por condado); `is_nationwide` viene del
+  campo `global` de la API.
+- **Calidad:** cada control queda en `silver.dq_results` (lote, regla, filas que fallan, tolerancia).
+  `error` hace fallar la tarea y frena gold; `warn` sólo se registra. Bloqueantes: claves únicas,
+  conciliación de filas con bronze, horario programado válido, aerolínea existente, y aeropuertos
+  resueltos y existentes con tolerancia `dq_max_unresolved_ratio` (1 %).
 
 _Resto a documentar a medida que avanzamos (grano, claves, categorización de clima, particiones ML, cómputo, trigger…)._
 

@@ -22,6 +22,7 @@ class Settings:
     weather_hourly_vars: tuple[str, ...]
     weather_api_url: str
     holidays_api_url: str
+    dq_max_unresolved_ratio: float
     max_daily_api_weight: int
     max_minute_api_weight: int
     weather_batch_size: int
@@ -52,6 +53,8 @@ def _coerce(key: str, value: Any) -> Any:
         return date.fromisoformat(value)
     if key in ("top_n_airports", "max_daily_api_weight", "max_minute_api_weight", "weather_batch_size") and isinstance(value, str):
         return int(value)
+    if key == "dq_max_unresolved_ratio" and isinstance(value, str):
+        return float(value)
     if key == "weather_hourly_vars":
         if isinstance(value, str):
             value = [v.strip() for v in value.split(",") if v.strip()]
