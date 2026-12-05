@@ -16,7 +16,9 @@ weather_hourly_vars = [
 ]
 weather_api_url = "https://archive-api.open-meteo.com/v1/archive"
 holidays_api_url = "https://date.nager.at/api/v3/PublicHolidays/{year}/US"
-max_daily_api_weight = 10000
+max_daily_api_weight = 10000        # límite diario del plan gratuito (cota de costo por corrida)
+max_minute_api_weight = 600         # límite por minuto: se regula el ritmo de llamadas
+weather_batch_size = 10             # coordenadas por llamada a Open-Meteo
 
 [dev]
 catalog = "grupo_3_flights"

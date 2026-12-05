@@ -12,52 +12,25 @@ Re-ejecutar no duplica: tablas y rechazos se reemplazan; sólo el log acumula hi
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
-from pyspark.sql.types import (
-    LongType,
-    StringType,
-    StructField,
-    StructType,
-    TimestampType,
-)
+from pyspark.sql.types import StringType, StructField, StructType
 
+from vuelos.bronze.audit import (
+    REJECTS_TABLE,
+    IngestError,
+    IngestResult,
+    append_log,
+    ensure_audit_tables,
+    replace_rejects,
+)
 from vuelos.bronze.csv_sources import CSV_SOURCES, CsvSource, validate_header
 from vuelos.common.config import Settings
 from vuelos.common.lineage import BATCH_ID, FILE_MODIFIED_AT, INGESTED_AT, SOURCE_FILE
 
 CORRUPT_COL = "_corrupt_record"
-REJECTS_TABLE = "ingest_rejects"
-LOG_TABLE = "ingest_log"
-
-LOG_SCHEMA = StructType([
-    StructField("batch_id", StringType(), False),
-    StructField("source_table", StringType(), False),
-    StructField("source_file", StringType(), False),
-    StructField("target_table", StringType(), False),
-    StructField("status", StringType(), False),
-    StructField("rows_loaded", LongType(), True),
-    StructField("rows_rejected", LongType(), True),
-    StructField("started_at", TimestampType(), False),
-    StructField("finished_at", TimestampType(), False),
-    StructField("error", StringType(), True),
-])
-
-
-class IngestError(RuntimeError):
-    """Al menos un archivo no pudo cargarse; el detalle queda en bronze.ingest_log."""
-
-
-@dataclass
-class IngestResult:
-    source: str
-    status: str
-    rows_loaded: int | None = None
-    rows_rejected: int | None = None
-    error: str | None = None
 
 
 def raw_schema(columns: tuple[str, ...]) -> StructType:
@@ -106,35 +79,6 @@ def split_valid_rejected(
     return valid, rejected
 
 
-def ensure_audit_tables(spark: SparkSession, settings: Settings) -> None:
-    spark.sql(f"""
-        CREATE TABLE IF NOT EXISTS {settings.table("bronze", REJECTS_TABLE)} (
-            source_table STRING COMMENT 'Tabla bronze a la que iba la fila',
-            raw_record STRING COMMENT 'Línea del archivo tal como llegó',
-            reject_reason STRING COMMENT 'Motivo del rechazo',
-            parsed_fields STRING COMMENT 'Campos que Spark alcanzó a parsear, como JSON',
-            {SOURCE_FILE} STRING COMMENT 'Ruta del archivo de origen',
-            {FILE_MODIFIED_AT} TIMESTAMP COMMENT 'Última modificación del archivo de origen',
-            {INGESTED_AT} TIMESTAMP COMMENT 'Momento de la carga',
-            {BATCH_ID} STRING COMMENT 'Lote (run id del Job o id manual)'
-        ) COMMENT 'Filas de los CSV que no pudieron ingestarse y por qué. Se reemplazan por fuente en cada carga.'
-    """)
-    spark.sql(f"""
-        CREATE TABLE IF NOT EXISTS {settings.table("bronze", LOG_TABLE)} (
-            batch_id STRING COMMENT 'Lote (run id del Job o id manual)',
-            source_table STRING COMMENT 'Tabla bronze cargada',
-            source_file STRING COMMENT 'Ruta del archivo de origen',
-            target_table STRING COMMENT 'Nombre completo de la tabla destino',
-            status STRING COMMENT 'SUCCESS o FAILED',
-            rows_loaded BIGINT COMMENT 'Filas escritas en la tabla destino',
-            rows_rejected BIGINT COMMENT 'Filas enviadas a ingest_rejects',
-            started_at TIMESTAMP COMMENT 'Inicio de la carga del archivo (UTC)',
-            finished_at TIMESTAMP COMMENT 'Fin de la carga del archivo (UTC)',
-            error STRING COMMENT 'Mensaje de error si falló'
-        ) COMMENT 'Historial de cargas de archivos a bronze: una fila por archivo y lote. Sólo se agregan filas.'
-    """)
-
-
 def _read_header(path: str) -> str:
     with open(path, encoding="utf-8-sig") as fh:
         return fh.readline()
@@ -157,8 +101,7 @@ def ingest_source(spark: SparkSession, settings: Settings, source: CsvSource, ba
 
         (valid.write.format("delta").mode("overwrite")
          .option("overwriteSchema", "true").saveAsTable(target))
-        (rejected.write.format("delta").mode("overwrite")
-         .option("replaceWhere", f"source_table = '{source.name}'").saveAsTable(rejects_table))
+        replace_rejects(spark, settings, source.name, rejected)
 
         spark.sql(f"COMMENT ON TABLE {target} IS '{source.comment}'")
 
@@ -168,10 +111,8 @@ def ingest_source(spark: SparkSession, settings: Settings, source: CsvSource, ba
     except Exception as exc:  # se registra en el log y se re-lanza al final en ingest_all
         result.error = f"{type(exc).__name__}: {exc}"[:4000]
 
-    log_row = (batch_id, source.name, path, target, result.status, result.rows_loaded,
-               result.rows_rejected, started, datetime.now(timezone.utc), result.error)
-    (spark.createDataFrame([log_row], LOG_SCHEMA)
-     .write.format("delta").mode("append").saveAsTable(settings.table("bronze", LOG_TABLE)))
+    append_log(spark, settings, batch_id=batch_id, result=result, source_file=path, target_table=target,
+               started_at=started, finished_at=datetime.now(timezone.utc))
     return result
 
 

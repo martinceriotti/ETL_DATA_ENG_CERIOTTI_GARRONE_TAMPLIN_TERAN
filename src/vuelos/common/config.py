@@ -23,6 +23,8 @@ class Settings:
     weather_api_url: str
     holidays_api_url: str
     max_daily_api_weight: int
+    max_minute_api_weight: int
+    weather_batch_size: int
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -48,7 +50,7 @@ class Settings:
 def _coerce(key: str, value: Any) -> Any:
     if key in ("start_date", "end_date") and isinstance(value, str):
         return date.fromisoformat(value)
-    if key in ("top_n_airports", "max_daily_api_weight") and isinstance(value, str):
+    if key in ("top_n_airports", "max_daily_api_weight", "max_minute_api_weight", "weather_batch_size") and isinstance(value, str):
         return int(value)
     if key == "weather_hourly_vars":
         if isinstance(value, str):
