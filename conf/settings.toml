@@ -1,0 +1,25 @@
+# Configuración por entorno. Los parámetros del Job (widgets) pisan estos valores.
+# Nada de secretos acá: van en Databricks Secrets.
+
+[default]
+start_date = "2015-01-01"
+end_date = "2015-12-31"
+top_n_airports = 50
+landing_volume = "landing"          # Volume de UC donde se suben los CSV de Kaggle
+weather_hourly_vars = [
+    "temperature_2m",
+    "precipitation",
+    "snowfall",
+    "wind_speed_10m",
+    "wind_gusts_10m",
+    "cloud_cover",
+]
+weather_api_url = "https://archive-api.open-meteo.com/v1/archive"
+holidays_api_url = "https://date.nager.at/api/v3/PublicHolidays/{year}/US"
+max_daily_api_weight = 10000
+
+[dev]
+catalog = "vuelos_dev"   # TODO: reemplazar por el nombre real del catálogo
+
+[prod]
+catalog = "vuelos_prod"

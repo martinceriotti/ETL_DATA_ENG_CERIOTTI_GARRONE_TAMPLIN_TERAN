@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Entorno / secretos (nunca al repo)
+.env
+.env.*
+*.pem
+.databrickscfg
+kaggle.json
+
+# Datos: viven en ADLS / Volumes, nunca en el repo
+data/
+*.csv
+*.parquet
+*.zip
+
+# Databricks
+.databricks/
+.ipynb_checkpoints/
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

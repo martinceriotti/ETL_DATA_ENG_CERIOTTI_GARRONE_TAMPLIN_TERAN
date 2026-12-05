@@ -1,0 +1,12 @@
+bronze.
+- streaming
+- batch - incremental o delta. Sirve cuando la fuente solo manda lo nuevo. Ej. motor de busqueda de google. 
+		- Como detecto novedades? por la fecha. Dependo de la fuente. Tecnicas de hashing: a un registro lo hashamos por la clave. Por cada registro guardo el hash. 
+		- full load.
+		
+- exposicion de los datos.
+	- estamos limitados porque estamos en el dominio de austral
+	
+
+- correr un script que pueda acceder desde afuera. Puede ser con service principal. O Personal access token.
+

@@ -1,0 +1,87 @@
+"""Carga de configuración: conf/settings.toml + overrides (parámetros del Job)."""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass, field, fields
+from datetime import date
+from pathlib import Path
+from typing import Any, Mapping
+
+DEFAULT_SETTINGS_PATH = Path(__file__).resolve().parents[3] / "conf" / "settings.toml"
+
+
+@dataclass(frozen=True)
+class Settings:
+    env: str
+    catalog: str
+    start_date: date
+    end_date: date
+    top_n_airports: int
+    landing_volume: str
+    weather_hourly_vars: tuple[str, ...]
+    weather_api_url: str
+    holidays_api_url: str
+    max_daily_api_weight: int
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def bronze(self) -> str:
+        return f"{self.catalog}.bronze"
+
+    @property
+    def silver(self) -> str:
+        return f"{self.catalog}.silver"
+
+    @property
+    def gold(self) -> str:
+        return f"{self.catalog}.gold"
+
+    @property
+    def landing_path(self) -> str:
+        return f"/Volumes/{self.catalog}/bronze/{self.landing_volume}"
+
+    def table(self, layer: str, name: str) -> str:
+        return f"{self.catalog}.{layer}.{name}"
+
+
+def _coerce(key: str, value: Any) -> Any:
+    if key in ("start_date", "end_date") and isinstance(value, str):
+        return date.fromisoformat(value)
+    if key in ("top_n_airports", "max_daily_api_weight") and isinstance(value, str):
+        return int(value)
+    if key == "weather_hourly_vars":
+        if isinstance(value, str):
+            value = [v.strip() for v in value.split(",") if v.strip()]
+        return tuple(value)
+    return value
+
+
+def load_settings(
+    env: str = "dev",
+    overrides: Mapping[str, Any] | None = None,
+    path: Path | str = DEFAULT_SETTINGS_PATH,
+) -> Settings:
+    """Combina [default] + [env] del TOML y luego los overrides no vacíos."""
+    with open(path, "rb") as fh:
+        raw = tomllib.load(fh)
+    if env not in raw:
+        raise ValueError(f"Entorno desconocido '{env}'. Disponibles: {[k for k in raw if k != 'default']}")
+
+    merged: dict[str, Any] = {**raw.get("default", {}), **raw[env]}
+    for key, value in (overrides or {}).items():
+        if value not in (None, ""):
+            merged[key] = value
+
+    known = {f.name for f in fields(Settings)} - {"env", "extra"}
+    missing = known - merged.keys()
+    if missing:
+        raise ValueError(f"Faltan claves de configuración: {sorted(missing)}")
+
+    values = {k: _coerce(k, merged[k]) for k in known}
+    extra = {k: v for k, v in merged.items() if k not in known}
+    settings = Settings(env=env, extra=extra, **values)
+
+    if settings.start_date > settings.end_date:
+        raise ValueError("start_date no puede ser posterior a end_date")
+    return settings
