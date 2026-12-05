@@ -19,7 +19,7 @@ holidays_api_url = "https://date.nager.at/api/v3/PublicHolidays/{year}/US"
 max_daily_api_weight = 10000
 
 [dev]
-catalog = "vuelos_dev"   # TODO: reemplazar por el nombre real del catálogo
+catalog = "grupo_3_flights"
 
 [prod]
 catalog = "vuelos_prod"
