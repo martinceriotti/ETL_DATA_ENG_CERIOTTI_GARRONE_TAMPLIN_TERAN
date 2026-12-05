@@ -11,7 +11,7 @@ Integrantes: Ceriotti · Garrone · Tamplin · Terán
 ## Arquitectura
 
 ```
-Kaggle CSV ──► Volume landing ─┐
+Kaggle CSV ──► Volume rawdata ─┐
 Open-Meteo API ────────────────┼─► bronze ──► silver ──► gold
 Nager.Date API (opcional) ─────┘   (raw +      (tipado,    ├─ fact_flights + dims
                                     linaje)     DQ)        └─ ml_flight_delay_training
@@ -49,7 +49,7 @@ con `notebooks/run_tests.py`.
 ## Despliegue y ejecución
 
 1. Git folder del repo en el workspace (ya creado).
-2. Subir los CSV de Kaggle al Volume `/Volumes/<catalog>/bronze/landing/`.
+2. Subir los CSV de Kaggle al Volume `/Volumes/<catalog>/bronze/rawdata/` (`airlines.csv`, `airports.csv`, `flights.csv`).
 3. Correr `notebooks/00_smoke_test.py` para validar import del paquete y acceso al catálogo.
 4. Ejecutar el Job (pendiente de definir).
 

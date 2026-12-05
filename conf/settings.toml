@@ -5,7 +5,7 @@
 start_date = "2015-01-01"
 end_date = "2015-12-31"
 top_n_airports = 50
-landing_volume = "landing"          # Volume de UC donde se suben los CSV de Kaggle
+landing_volume = "rawdata"          # Volume de UC con los CSV de Kaggle (airlines, airports, flights)
 weather_hourly_vars = [
     "temperature_2m",
     "precipitation",
