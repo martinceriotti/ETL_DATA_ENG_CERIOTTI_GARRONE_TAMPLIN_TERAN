@@ -31,6 +31,12 @@ os.makedirs(os.environ["VUELOS_TEST_DIR"], exist_ok=True)
 
 # COMMAND ----------
 
+# pytest corre dentro del proceso del notebook: si el paquete o los tests ya se importaron
+# (corrida anterior, antes de un pull), Python reutiliza la versión vieja de sys.modules.
+for name in list(sys.modules):
+    if name == "vuelos" or name.startswith("vuelos.") or name == "conftest" or name.startswith("test_"):
+        del sys.modules[name]
+
 exit_code = pytest.main([os.path.join(REPO_ROOT, "tests"), "-v", "-p", "no:cacheprovider"])
 if exit_code != 0:
     raise SystemExit(f"pytest falló con código {exit_code}")
