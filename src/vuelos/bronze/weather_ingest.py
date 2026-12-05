@@ -47,12 +47,12 @@ from vuelos.bronze.weather_api import (
     check_daily_budget,
     chunked,
     estimate_call_weight,
-    fetch_json,
     split_by_coordinates,
     split_locations,
     validate_location,
 )
 from vuelos.common.config import Settings
+from vuelos.common.http import fetch_json
 from vuelos.common.lineage import BATCH_ID, INGESTED_AT
 
 WEATHER_TABLE = "weather_hourly_raw"

@@ -55,7 +55,8 @@ con `notebooks/run_tests.py`.
 5. Correr `notebooks/bronze/01_ingest_files.py` → `bronze.airlines`, `bronze.airports`, `bronze.flights`,
    `bronze.ingest_rejects`, `bronze.ingest_log`.
 6. Correr `notebooks/bronze/02_ingest_weather.py` → `bronze.weather_hourly_raw` (requiere el paso 5).
-7. Ejecutar el Job (pendiente de definir).
+7. (Opcional) Correr `notebooks/bronze/03_ingest_holidays.py` → `bronze.holidays_raw`.
+8. Ejecutar el Job (pendiente de definir).
 
 ## Decisiones
 
@@ -91,6 +92,15 @@ con `notebooks/run_tests.py`.
   `force_refresh=true` vuelve a descargar.
 - **Fallos:** errores de la API → aeropuerto a `ingest_rejects` y la tarea falla. Un aeropuerto sin
   coordenadas queda registrado pero no hace fallar la tarea (es un dato de la fuente, se trata en gold).
+
+### Bronze · Feriados (Nager.Date, bonus)
+
+- Una llamada por año del rango; la respuesta JSON se guarda tal como llega (una fila por año).
+  Re-ejecutar reemplaza los años pedidos.
+- Se guardan los 16 feriados que devuelve la API para 2015, incluidos los no nacionales
+  (`global = false`, p. ej. Lincoln's Birthday o Columbus Day, que no se observan en todos los estados).
+  Qué cuenta como feriado para el análisis se decide en silver.
+- Mismo cliente HTTP con reintentos que el clima (`vuelos.common.http`) y misma auditoría.
 
 _Resto a documentar a medida que avanzamos (grano, claves, categorización de clima, particiones ML, cómputo, trigger…)._
 

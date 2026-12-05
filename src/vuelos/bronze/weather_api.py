@@ -1,4 +1,4 @@
-"""Helpers puros (sin Spark) para la API Open-Meteo: costo, ritmo, requests, reintentos y validación."""
+"""Helpers puros (sin Spark) para la API Open-Meteo: costo, ritmo, armado de requests y validación."""
 
 from __future__ import annotations
 
@@ -8,12 +8,12 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Callable, Iterator, Sequence, TypeVar
 
-import requests
+from vuelos.common.http import ApiError
 
 T = TypeVar("T")
 
-RETRYABLE_STATUS = {429, 500, 502, 503, 504}
-MAX_RETRY_AFTER_S = 120.0
+# Alias para que el código del clima siga diciendo de qué API viene el error.
+WeatherApiError = ApiError
 
 
 @dataclass(frozen=True)
@@ -22,10 +22,6 @@ class Airport:
     n_flights: int
     latitude: float | None
     longitude: float | None
-
-
-class WeatherApiError(RuntimeError):
-    """La API no respondió bien después de los reintentos (o el error no admite reintento)."""
 
 
 def estimate_call_weight(n_locations: int, start: date, end: date, n_variables: int) -> float:
@@ -115,47 +111,6 @@ class MinuteBudget:
             pause = 60 - (now - self._spent[0][0]) + 0.5
             self._sleep(pause)
             waited += pause
-
-
-def _retry_after_seconds(resp: requests.Response) -> float | None:
-    value = resp.headers.get("Retry-After")
-    try:
-        return min(float(value), MAX_RETRY_AFTER_S) if value else None
-    except ValueError:
-        return None
-
-
-def fetch_json(
-    session: requests.Session,
-    url: str,
-    params: dict[str, str],
-    *,
-    max_retries: int = 5,
-    backoff_s: float = 5.0,
-    timeout_s: float = 120.0,
-    sleep: Callable[[float], None] = time.sleep,
-) -> Any:
-    """GET con reintentos y espera exponencial ante 429/5xx y errores de red.
-
-    No reintenta errores del cliente (400: parámetros inválidos) ni el 429 por límite
-    diario: esperar unos segundos no lo resuelve.
-    """
-    for attempt in range(max_retries + 1):
-        wait = None
-        try:
-            resp = session.get(url, params=params, timeout=timeout_s)
-        except requests.RequestException as exc:
-            error, retry = f"{type(exc).__name__}: {exc}", True
-        else:
-            if resp.status_code == 200:
-                return resp.json()
-            error = f"HTTP {resp.status_code}: {resp.text[:500]}"
-            retry = resp.status_code in RETRYABLE_STATUS and "daily" not in resp.text.lower()
-            wait = _retry_after_seconds(resp)
-        if not retry or attempt == max_retries:
-            raise WeatherApiError(error)
-        sleep(wait if wait is not None else backoff_s * 2 ** attempt)
-    raise AssertionError("inalcanzable")
 
 
 def split_locations(payload: Any, n_expected: int) -> list[dict]:
