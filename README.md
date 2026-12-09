@@ -85,8 +85,9 @@ tests ─┬─ bronze_files ─┬─ bronze_weather ──┐
 | Reintentos | Por tarea, con espera; más reintentos y espera más larga en las APIs (clima 3 × 5 min). Los tests no se reintentan. |
 | Repair run | Correr con `fail_at=silver_flights` (o cualquier tarea): falla antes de escribir. *Repair run* con `fail_at` vacío re-ejecuta sólo esa tarea y las siguientes, con el mismo `batch_id`. |
 | Tags | `proyecto`, `grupo`, `entorno`, `arquitectura`. |
-| Trigger | Programado todos los días 6:00 (Buenos Aires) o *file arrival* sobre el Volume `rawdata`; se crea **pausado**. |
-| Otros | `max_concurrent_runs = 1` con cola, timeouts por tarea, alerta por duración y mail ante fallas. |
+| Trigger | Programado todos los días 6:00 (Buenos Aires) o *file arrival* sobre el Volume `rawdata`; se crea **pausado** para no gastar. En producción usaríamos *file arrival*: el pipeline procesa archivos que llegan al Volume, y un horario fijo correría sin datos nuevos o haría esperar a los que llegan después. |
+| Cómputo | Serverless de jobs (sin bloque de cluster): arranca en segundos, se cobra sólo mientras corre y no queda nada encendido. |
+| Otros | `max_concurrent_runs = 1` con cola, timeouts por tarea, alerta por duración y mail ante fallas (no ante corridas canceladas a mano). |
 
 Fuente del código: `source=git` hace checkout de `main` en cada corrida (requiere la cuenta de GitHub vinculada
 en *Settings → Linked accounts*); `source=workspace` usa el Git folder tal como está.
@@ -232,8 +233,6 @@ debe fallar por permisos. El mismo hostname/HTTP path y credenciales sirven para
   (la proporción de positivos queda registrada en `dq_results`).
 - **Diccionario de datos:** comentario por columna en Unity Catalog (descripción, origen, disponibilidad) y
   la tabla `gold.ml_data_dictionary`, generados desde `vuelos.gold.ml_spec`.
-
-_Resto a documentar a medida que avanzamos (grano, claves, categorización de clima, particiones ML, cómputo, trigger…)._
 
 ## Atribución
 

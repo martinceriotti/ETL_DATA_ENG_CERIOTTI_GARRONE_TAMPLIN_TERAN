@@ -179,6 +179,9 @@ def build_job_settings(
             "on_failure": list(notify_emails),
             "on_duration_warning_threshold_exceeded": list(notify_emails),
         }
+        # Cancelar a mano (p. ej. para cortar gasto) o saltear por la cola no es una falla: sin mail.
+        settings["notification_settings"] = {"no_alert_for_canceled_runs": True,
+                                             "no_alert_for_skipped_runs": True}
     status = "PAUSED" if paused else "UNPAUSED"
     if trigger == SCHEDULE:
         settings["schedule"] = {

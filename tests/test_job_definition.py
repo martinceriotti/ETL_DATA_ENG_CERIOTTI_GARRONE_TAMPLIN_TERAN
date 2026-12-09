@@ -64,6 +64,7 @@ def test_git_settings():
     assert s["max_concurrent_runs"] == 1
     assert s["schedule"]["pause_status"] == "PAUSED"
     assert s["email_notifications"]["on_failure"] == ["a@b.c"]
+    assert s["notification_settings"]["no_alert_for_canceled_runs"] is True
 
 
 def test_workspace_settings_use_absolute_paths():
