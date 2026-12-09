@@ -162,6 +162,42 @@ identidad de máquina y con el mínimo privilegio.
 - Usa OAuth máquina a máquina (M2M) con secretos individuales: si se filtra uno, se revoca sin afectar al resto.
 - El warehouse chico con auto-stop mantiene el costo casi en cero cuando no se usa.
 
+### 6.1 Qué es el SQL Warehouse (y qué no es)
+
+El SQL Warehouse **no es un agrupador de tablas ni guarda réplicas**: es **solo cómputo**, un motor de
+SQL que se enciende, ejecuta consultas y se apaga. El nombre confunde porque en el mundo clásico un *data
+warehouse* es una base de datos con sus datos adentro. En Databricks, almacenamiento, catálogo y cómputo
+son tres capas separadas:
+
+| Capa | Qué es en este TP | Qué hace |
+|---|---|---|
+| **Almacenamiento** | Archivos Delta (Parquet + log de transacciones) en el storage de Azure del catálogo | Ahí están los datos, **una sola copia** |
+| **Unity Catalog** | `grupo_3_flights` → `bronze` / `silver` / `gold` → tablas | Indica dónde está cada tabla, su esquema y comentarios, y **quién puede leerla** (los `GRANT`) |
+| **Cómputo** | El SQL Warehouse `wh-vuelos-lectura`, el serverless de los notebooks y el del Job | Lee y escribe esos archivos cuando alguien ejecuta algo |
+
+**Qué pasa cuando Power BI o `query_gold.py` consultan `gold.fact_flights`:**
+1. El cliente se conecta al **warehouse** con el service principal (OAuth M2M).
+2. El warehouse le pregunta a **Unity Catalog** si ese service principal puede leer `gold.fact_flights`.
+   Unity Catalog responde que sí, por el `GRANT SELECT` sobre gold.
+3. El warehouse lee los **archivos Delta** del storage, calcula y devuelve el resultado.
+4. Tras 10 minutos sin consultas se apaga. Los datos quedan intactos en el storage.
+
+```
+Power BI / query_gold.py ──► SQL Warehouse (cómputo) ──► Unity Catalog (¿tiene permiso?) ──► archivos Delta
+Lakeflow Job ──────────────► serverless de jobs (cómputo) ──┘                               (una sola copia)
+```
+
+**Consecuencias:**
+- **Dos permisos distintos:** *Can use* sobre el warehouse da permiso para usar la máquina. `SELECT` sobre
+  gold da permiso para leer los datos. El service principal necesita los dos. Por eso, aunque use el mismo
+  warehouse, no puede leer silver.
+- **Siempre se ven los datos actuales:** cuando el Job reescribe gold, la próxima consulta ya ve los datos
+  nuevos. No hay copias que sincronizar.
+- **El costo es por tiempo encendido:** el warehouse cobra mientras está prendido. Las tablas cuestan solo
+  el almacenamiento, que es mínimo. Por eso usamos el tamaño más chico (2X-Small) con auto-stop a los 10 minutos.
+- **El Job no usa el warehouse:** corre en su propio cómputo serverless y escribe las mismas tablas que
+  después lee el warehouse.
+
 **Cliente Python** (`scripts/query_gold.py`)
 ```bash
 pip install -e ".[client]"
