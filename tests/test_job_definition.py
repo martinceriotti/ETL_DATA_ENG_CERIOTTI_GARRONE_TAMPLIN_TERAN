@@ -20,8 +20,9 @@ def test_dag_is_valid():
 
 
 def test_every_notebook_exists_in_repo():
+    # En el workspace de Databricks los notebooks se ven sin extensión; en un clon local, con .py.
     for t in TASKS:
-        assert (REPO / f"{t.notebook}.py").is_file(), t.notebook
+        assert (REPO / f"{t.notebook}.py").exists() or (REPO / t.notebook).exists(), t.notebook
 
 
 def test_dag_order_follows_medallion():
