@@ -37,7 +37,7 @@ def _print_table(columns: list[str], rows: list[tuple], limit: int) -> None:
     for r in shown:
         print(line(r))
     if len(rows) > limit:
-        print(f"... ({len(rows) - limit} filas más; usar --limit o --csv-dir)")
+        print(f"... ({len(rows) - limit} filas mas; usar --limit o --csv-dir)")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,31 +48,35 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=30, help="Filas a mostrar por consulta (default 30)")
     args = parser.parse_args(argv)
 
+    # la consola de Windows usa cp1252 por defecto: forzar UTF-8 para tildes y nombres de aerolíneas
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     _load_dotenv()
     cfg = config_from_env(default_catalog=load_settings("dev").catalog)
     gold = f"{cfg.catalog}.gold"
 
     if args.sql:
-        jobs = [("consulta", args.sql)]
+        jobs = [("sql", "consulta", args.sql)]
     else:
-        items = list(QUERIES.items())
-        selected = items if args.query == "all" else [items[int(args.query) - 1]]
-        jobs = [(title, build(gold)) for title, build in selected]
+        numbered = [(str(n), title, build(gold)) for n, (title, build) in enumerate(QUERIES.items(), start=1)]
+        jobs = [j for j in numbered if args.query in ("all", j[0])]
 
     print(f"Conectando a {cfg.server_hostname} ({cfg.auth}, scope {cfg.scopes})...", file=sys.stderr)
     with connect(cfg) as conn:
-        for i, (title, query) in enumerate(jobs, start=1):
+        for key, title, query in jobs:
             columns, rows = fetch(conn, query)
             print(f"\n=== {title} ({len(rows)} filas)")
             _print_table(columns, rows, args.limit)
             if args.csv_dir:
                 args.csv_dir.mkdir(parents=True, exist_ok=True)
-                path = args.csv_dir / f"query_{i}.csv"
+                path = args.csv_dir / f"query_{key}.csv"
                 with open(path, "w", newline="", encoding="utf-8") as fh:
                     writer = csv.writer(fh)
                     writer.writerow(columns)
                     writer.writerows(rows)
-                print(f"→ {path}")
+                print(f"-> {path}")
     return 0
 
 
