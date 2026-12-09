@@ -33,12 +33,15 @@ print(f"Catálogo: {settings.catalog} | rango: {settings.start_date} → {settin
 
 # COMMAND ----------
 
-# Falla controlada para la demo de repair run (el Job pasa fail_at y task_name).
+# Sesión de Spark con el comportamiento que asume el pipeline (ver vuelos.common.session) y
+# falla controlada para la demo de repair run (el Job pasa fail_at y task_name).
 dbutils.widgets.text("fail_at", "")
 dbutils.widgets.text("task_name", "")
 
 from vuelos.common.failpoint import maybe_fail
+from vuelos.common.session import configure_session
 
+configure_session(spark)
 maybe_fail(dbutils.widgets.get("task_name"), dbutils.widgets.get("fail_at"))
 
 # COMMAND ----------

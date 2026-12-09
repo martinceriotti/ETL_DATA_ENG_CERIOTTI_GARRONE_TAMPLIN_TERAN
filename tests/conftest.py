@@ -11,12 +11,15 @@ def spark():
     pytest.importorskip("pyspark")
     from pyspark.sql import SparkSession
 
+    from vuelos.common.session import configure_session
+
     session = SparkSession.getActiveSession()
-    if session is not None:
-        return session
-    if os.environ.get("DATABRICKS_RUNTIME_VERSION"):
-        return SparkSession.builder.getOrCreate()
-    return SparkSession.builder.master("local[1]").appName("vuelos-tests").getOrCreate()
+    if session is None and os.environ.get("DATABRICKS_RUNTIME_VERSION"):
+        session = SparkSession.builder.getOrCreate()
+    if session is None:
+        session = SparkSession.builder.master("local[1]").appName("vuelos-tests").getOrCreate()
+    configure_session(session)  # mismo comportamiento que el pipeline, sea cual sea el entorno
+    return session
 
 
 @pytest.fixture
