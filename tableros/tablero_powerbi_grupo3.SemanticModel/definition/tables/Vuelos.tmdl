@@ -1,0 +1,507 @@
+table Vuelos
+	lineageTag: e9ac840d-ea4c-40e5-a5d3-eb343d99d74e
+
+	measure 'Vuelos programados' = COUNT ( Vuelos[flight_id] )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: da3e5117-aba5-4ce0-b95c-3eaa94c0ac4b
+
+	measure 'Vuelos con llegada' = COUNT ( Vuelos[is_arr_delayed_15] )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: d5db24e6-48af-4d8f-9c02-5ca5116110f7
+
+	measure Cancelados = SUM ( Vuelos[is_cancelled] )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: 6bda3144-ca30-4f23-b7dc-299e7877de7b
+
+	measure Desviados = SUM ( Vuelos[is_diverted] )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: 815ed562-e081-4a35-bd7c-a7c4575a68dd
+
+	measure 'Llegadas demoradas 15+' = SUM ( Vuelos[is_arr_delayed_15] )
+		formatString: #,0
+		displayFolder: Puntualidad
+		lineageTag: 800c4d19-193e-4200-b2ec-dd088d3ae9b4
+
+	measure '% llegadas demoradas 15+' = DIVIDE ( [Llegadas demoradas 15+], [Vuelos con llegada] )
+		formatString: 0.0%
+		displayFolder: Puntualidad
+		lineageTag: 5df6b7f3-b78a-4c6e-8899-9f73de96d533
+
+	measure '% salidas demoradas 15+' = DIVIDE ( SUM ( Vuelos[is_dep_delayed_15] ), COUNT ( Vuelos[is_dep_delayed_15] ) )
+		formatString: 0.0%
+		displayFolder: Puntualidad
+		lineageTag: cb1e2563-8c60-4970-842a-e029c49f5a71
+
+	measure 'Retraso prom. llegada (min)' = AVERAGE ( Vuelos[arrival_delay_min] )
+		formatString: 0.0
+		displayFolder: Puntualidad
+		lineageTag: 9e851cd3-b8d0-4ed1-8393-92cda9594bcb
+
+	measure 'Retraso prom. salida (min)' = AVERAGE ( Vuelos[departure_delay_min] )
+		formatString: 0.0
+		displayFolder: Puntualidad
+		lineageTag: bb0b62f4-90aa-4426-8f6d-2788412bac20
+
+	measure '% cancelados' = DIVIDE ( [Cancelados], [Vuelos programados] )
+		formatString: 0.00%
+		displayFolder: Puntualidad
+		lineageTag: 0a49c000-2d2b-4472-95e4-46cce3a69bf6
+
+	measure '% desviados' = DIVIDE ( [Desviados], [Vuelos programados] )
+		formatString: 0.00%
+		displayFolder: Puntualidad
+		lineageTag: a4ea273e-d0ce-4293-ae3c-38ec89247b1d
+
+	measure 'Min. demora: aerolínea' = SUM ( Vuelos[airline_delay_min] )
+		formatString: #,0
+		displayFolder: Causas de demora
+		lineageTag: ed660444-37c2-46ac-a0d4-f4ec9e1cce35
+
+	measure 'Min. demora: avión anterior' = SUM ( Vuelos[late_aircraft_delay_min] )
+		formatString: #,0
+		displayFolder: Causas de demora
+		lineageTag: 5ab8bf51-4945-4fb0-a5e6-cb2dd38f2b32
+
+	measure 'Min. demora: sistema aéreo' = SUM ( Vuelos[air_system_delay_min] )
+		formatString: #,0
+		displayFolder: Causas de demora
+		lineageTag: 51bad630-de8a-4197-ac8c-34a7218c885e
+
+	measure 'Min. demora: clima' = SUM ( Vuelos[weather_delay_min] )
+		formatString: #,0
+		displayFolder: Causas de demora
+		lineageTag: 4d9fd863-eb32-4c8b-a283-5b688505e4cd
+
+	measure 'Min. demora: seguridad' = SUM ( Vuelos[security_delay_min] )
+		formatString: #,0
+		displayFolder: Causas de demora
+		lineageTag: 02792f28-af2e-4ad7-bc5c-071f877b44fd
+
+	measure 'Cancelados por clima' = CALCULATE ( [Cancelados], Vuelos[cancellation_reason] = "B" )
+		formatString: #,0
+		displayFolder: Clima
+		lineageTag: 679582d1-8117-44a5-8d03-216f3e4c17dc
+
+	measure '% vuelos con clima' = DIVIDE ( CALCULATE ( [Vuelos programados], Clima[weather_key] <> -1 ), [Vuelos programados] )
+		formatString: 0.0%
+		displayFolder: Clima
+		lineageTag: 66ab7b5c-a700-4186-b738-21e115a7a968
+
+	measure 'Retraso prom. salida top 10 orígenes (min)' =
+			VAR top10 = TOPN ( 10, ALL ( 'Aeropuerto origen'[Origen] ), [Vuelos programados] )
+			RETURN CALCULATE ( [Retraso prom. salida (min)], KEEPFILTERS ( top10 ), KEEPFILTERS ( Clima[weather_key] <> -1 ) )
+		formatString: 0.0
+		displayFolder: Clima
+		lineageTag: f7777a34-f41e-4b44-b661-a92dbcbbf532
+
+	measure '% salidas demoradas top 10 orígenes' =
+			VAR top10 = TOPN ( 10, ALL ( 'Aeropuerto origen'[Origen] ), [Vuelos programados] )
+			RETURN CALCULATE ( [% salidas demoradas 15+], KEEPFILTERS ( top10 ), KEEPFILTERS ( Clima[weather_key] <> -1 ) )
+		formatString: 0.0%
+		displayFolder: Clima
+		lineageTag: 20ab332f-9c6b-46c6-9249-5e6f4badc38c
+
+	measure 'Vuelos top 10 orígenes con clima' =
+			VAR top10 = TOPN ( 10, ALL ( 'Aeropuerto origen'[Origen] ), [Vuelos programados] )
+			RETURN CALCULATE ( [Vuelos programados], KEEPFILTERS ( top10 ), KEEPFILTERS ( Clima[weather_key] <> -1 ) )
+		formatString: #,0
+		displayFolder: Clima
+		lineageTag: a509dbd9-331d-47fb-8944-1a74df61ba23
+
+	measure 'Vuelos de la ruta (≥ 1.000)' = VAR n = [Vuelos programados] RETURN IF ( n >= 1000, n )
+		formatString: #,0
+		displayFolder: Rutas
+		lineageTag: b6c2dafe-a600-4857-be27-5736e7b82e9c
+
+	measure 'Retraso prom. llegada ruta (≥ 1.000 vuelos)' = IF ( [Vuelos programados] >= 1000, [Retraso prom. llegada (min)] )
+		formatString: 0.0
+		displayFolder: Rutas
+		lineageTag: c129437a-cd9b-4a41-be31-e6ed4a3ab869
+
+	measure 'Vuelos con aeropuerto desconocido' = CALCULATE ( [Vuelos programados], FILTER ( Vuelos, Vuelos[origin_airport_key] = -1 || Vuelos[destination_airport_key] = -1 ) )
+		formatString: #,0
+		displayFolder: Calidad
+		lineageTag: a9cbba71-b7f8-4ee1-a7fd-52405f4b9e90
+
+	column 'Causa de cancelación' = SWITCH ( Vuelos[cancellation_reason], "A", "Aerolínea", "B", "Clima", "C", "Sistema aéreo nacional", "D", "Seguridad", BLANK () )
+		dataType: string
+		summarizeBy: none
+		lineageTag: e54c632c-b60f-48b0-abcf-5e757fd79245
+
+	column flight_id
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 3fd14315-effb-4a25-997e-50f02480bed0
+		sourceColumn: flight_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 953d5f0f-5fb2-4b92-9ee7-29c1db0691a9
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_key
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: abe2b07b-eac9-4028-9fcf-2361fd347dc9
+		sourceColumn: airline_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_airport_key
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: f741728a-9d79-4786-8c23-521be9d983b7
+		sourceColumn: origin_airport_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column destination_airport_key
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 0215f807-fd64-4168-ab8c-f4039e7617ea
+		sourceColumn: destination_airport_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather_key
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 9d0e9832-2505-40ed-9aea-ed6a170d75e0
+		sourceColumn: weather_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column flight_date
+		dataType: dateTime
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: fbfcfa87-f27a-4d83-bf92-5b4fd9687eea
+		summarizeBy: none
+		sourceColumn: flight_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column scheduled_departure_ts
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: da6c259c-71e2-4bca-b02b-c73b20908fd8
+		summarizeBy: none
+		sourceColumn: scheduled_departure_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hora programada de salida'
+		summarizeBy: none
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 2d020afe-59ea-4a0e-991d-c0babcd6d754
+		sourceColumn: scheduled_departure_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Número de vuelo'
+		summarizeBy: none
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: be699e5d-04ea-454b-9eca-d5c9b85c4e64
+		sourceColumn: flight_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Matrícula'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 674ee7a4-119d-4d86-a3dd-e15a17c5a593
+		summarizeBy: none
+		sourceColumn: tail_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_miles
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: bf4acd75-c4c8-4a29-92e6-592acd15b9cd
+		summarizeBy: sum
+		sourceColumn: distance_miles
+
+		annotation SummarizationSetBy = Automatic
+
+	column scheduled_time_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 2fe19cfa-145e-4466-b5a4-6677c9609f54
+		summarizeBy: sum
+		sourceColumn: scheduled_time_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column departure_delay_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 91903114-39ef-41d4-beb2-787007a894ba
+		summarizeBy: sum
+		sourceColumn: departure_delay_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column arrival_delay_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 084d9ec2-eb95-457f-b52b-32ca010de085
+		summarizeBy: sum
+		sourceColumn: arrival_delay_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column taxi_out_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 366c6e47-e5cc-4e79-88ce-3281f228ea40
+		summarizeBy: sum
+		sourceColumn: taxi_out_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column taxi_in_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: a916172c-4a25-4d25-beb3-0e0dd34056ff
+		summarizeBy: sum
+		sourceColumn: taxi_in_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column air_time_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 86dabd73-3e55-4940-8f9b-9334fbf82763
+		summarizeBy: sum
+		sourceColumn: air_time_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column elapsed_time_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: abbf7123-6b75-4648-9273-414b7d34b6d9
+		summarizeBy: sum
+		sourceColumn: elapsed_time_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_dep_delayed_15
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 18eb29be-2c5d-4d63-819e-dcc7c731f553
+		summarizeBy: sum
+		sourceColumn: is_dep_delayed_15
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_arr_delayed_15
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 358aa32f-bd44-4432-84d5-20cab32644bb
+		summarizeBy: sum
+		sourceColumn: is_arr_delayed_15
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_cancelled
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: f5d89409-33bf-41a0-9ff9-2d361a2e2b3f
+		summarizeBy: sum
+		sourceColumn: is_cancelled
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_diverted
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 14ba6884-e4f3-4202-895b-77643c11d956
+		summarizeBy: sum
+		sourceColumn: is_diverted
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancellation_reason
+		isHidden
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 925951a1-6f97-4267-baea-2dd88563ab49
+		summarizeBy: none
+		sourceColumn: cancellation_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column air_system_delay_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: d6548261-7ef2-434e-b1e1-bfff78f645e5
+		summarizeBy: sum
+		sourceColumn: air_system_delay_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column security_delay_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 96e32e47-f1b7-469a-93f5-d3f01ddbf258
+		summarizeBy: sum
+		sourceColumn: security_delay_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_delay_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 0c3bec85-dc52-431c-b54c-6e3d163b283d
+		summarizeBy: sum
+		sourceColumn: airline_delay_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column late_aircraft_delay_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 509f6976-734b-49ac-8fe3-c33e36ab0374
+		summarizeBy: sum
+		sourceColumn: late_aircraft_delay_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather_delay_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 89fb6f77-75b6-4483-ac86-c7cace6b24e0
+		summarizeBy: sum
+		sourceColumn: weather_delay_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_temperature_c
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 11e32976-f298-453f-bf6e-cb24a5e9aca1
+		summarizeBy: sum
+		sourceColumn: origin_temperature_c
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_precipitation_mm
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 5065c024-d1bf-4fed-b6d0-9c2c7b026a69
+		summarizeBy: sum
+		sourceColumn: origin_precipitation_mm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_snowfall_cm
+		dataType: double
+		sourceProviderType: double
+		lineageTag: c94d3c92-1665-49c4-ae52-478cea93648d
+		summarizeBy: sum
+		sourceColumn: origin_snowfall_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_wind_speed_kmh
+		dataType: double
+		sourceProviderType: double
+		lineageTag: cf2550a9-241a-4b49-9018-49e2beda7d17
+		summarizeBy: sum
+		sourceColumn: origin_wind_speed_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_wind_gusts_kmh
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 5d28b027-d8c7-444e-9b08-ea35ace24bc1
+		summarizeBy: sum
+		sourceColumn: origin_wind_gusts_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_cloud_cover_pct
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 2aae95db-68f7-41f9-b0a5-46a955fb520a
+		summarizeBy: sum
+		sourceColumn: origin_cloud_cover_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Vuelos = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    fact_flights_Table = gold_Schema{[Name="fact_flights",Kind="Table"]}[Data]
+				in
+				    fact_flights_Table
+

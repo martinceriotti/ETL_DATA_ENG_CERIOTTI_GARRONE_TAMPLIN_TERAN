@@ -1,0 +1,86 @@
+table Clima
+	lineageTag: b7807698-527c-4495-b0af-a640b6738556
+
+	column weather_key
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: c9dc3d33-dc3f-4799-b5ab-4cdfcc1b6995
+		summarizeBy: sum
+		sourceColumn: weather_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Precipitación'
+		sortByColumn: 'Orden precipitación'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: b8fe1778-a9bc-4b2e-8fc9-a006943a824f
+		summarizeBy: none
+		sourceColumn: precipitation_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden precipitación'
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: c90f32af-d118-4946-b264-44216bb9b1ff
+		sourceColumn: precipitation_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Viento
+		sortByColumn: 'Orden viento'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: f8b96fe8-940a-478a-9dd1-074d690ad933
+		summarizeBy: none
+		sourceColumn: wind_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden viento'
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 459a8f58-7684-4ccc-af7e-9769846b8867
+		sourceColumn: wind_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nieve
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: be2f43f5-f355-4e77-b454-4e4bb69f4afe
+		summarizeBy: none
+		sourceColumn: has_snow
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Condición climática'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: dbc8df61-4f6c-48b4-a3ce-6b3a9a95938d
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Clima = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_weather_Table = gold_Schema{[Name="dim_weather",Kind="Table"]}[Data]
+				in
+				    dim_weather_Table
+

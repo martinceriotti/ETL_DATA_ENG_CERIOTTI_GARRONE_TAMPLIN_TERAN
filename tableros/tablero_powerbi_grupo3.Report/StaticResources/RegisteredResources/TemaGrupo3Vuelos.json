@@ -1,0 +1,75 @@
+{
+  "name": "Grupo 3 · Vuelos",
+  "dataColors": [
+    "#1D5FA8",
+    "#00AEEF",
+    "#0B2E59",
+    "#8FD3F5",
+    "#F28C28",
+    "#7A869A",
+    "#4C8BD6",
+    "#B3E5FC"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1B2A41",
+  "tableAccent": "#00AEEF",
+  "good": "#2E9E6B",
+  "neutral": "#F2C14E",
+  "bad": "#D64545",
+  "maximum": "#0B2E59",
+  "center": "#00AEEF",
+  "minimum": "#EEF6FC",
+  "textClasses": {
+    "callout": {
+      "fontSize": 30,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1D5FA8"
+    },
+    "title": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0B2E59"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0B2E59"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#1B2A41"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#EEF6FC"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "*": {
+      "*": {
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "BottomRight"
+          }
+        ]
+      }
+    }
+  }
+}

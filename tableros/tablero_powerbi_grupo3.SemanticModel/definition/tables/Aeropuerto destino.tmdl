@@ -1,0 +1,108 @@
+table 'Aeropuerto destino'
+	lineageTag: 3669c4d3-f64b-4b9f-a49a-5262732ba92a
+
+	column airport_key
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: f9b9d6e3-953e-4fb7-9088-637eb4584076
+		summarizeBy: sum
+		sourceColumn: dest_airport_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Destino
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 345f7c44-dad3-4ce0-a872-be234acb8b0b
+		summarizeBy: none
+		sourceColumn: dest_airport_iata
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Aeropuerto destino'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: dade98df-9d52-4eb5-b026-45e81b4fe1bc
+		summarizeBy: none
+		sourceColumn: dest_airport_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ciudad destino'
+		dataCategory: City
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: fa5798ce-8315-472f-a4a4-2be89b2dcc0a
+		summarizeBy: none
+		sourceColumn: dest_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado destino'
+		dataCategory: StateOrProvince
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: fd1442bd-7bc0-4081-bd8f-f644744c5565
+		summarizeBy: none
+		sourceColumn: dest_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		isHidden
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: c3a2d6c0-5862-42be-ba33-2010792cef18
+		summarizeBy: none
+		sourceColumn: dest_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Latitud destino'
+		dataCategory: Latitude
+		summarizeBy: none
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 2600142b-f4a2-45be-895c-913fa5ed8506
+		sourceColumn: dest_latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Longitud destino'
+		dataCategory: Longitude
+		summarizeBy: none
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 4213b0bb-e6d3-4ab4-8098-87cd21d9fda6
+		sourceColumn: dest_longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Destino con clima'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 99cb9692-1d52-4c51-aaaf-1abec35ecdf5
+		summarizeBy: none
+		sourceColumn: dest_has_weather
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Aeropuerto destino' = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_airport_Table = gold_Schema{[Name="dim_airport",Kind="Table"]}[Data],
+				    Renombradas = Table.RenameColumns(dim_airport_Table, {{"airport_key", "dest_airport_key"}, {"airport_iata", "dest_airport_iata"}, {"airport_name", "dest_airport_name"}, {"city", "dest_city"}, {"state", "dest_state"}, {"country", "dest_country"}, {"latitude", "dest_latitude"}, {"longitude", "dest_longitude"}, {"has_weather", "dest_has_weather"}})
+				in
+				    Renombradas
+

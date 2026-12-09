@@ -1,0 +1,43 @@
+table 'Aerolínea'
+	lineageTag: 62d6977f-b620-4e5e-b1c2-b981070ec5eb
+
+	column airline_key
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 58c30655-ea02-4656-a004-9a2957611215
+		summarizeBy: sum
+		sourceColumn: airline_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Código aerolínea'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: a4dcd089-6fc8-4b2d-9865-dea674b302f0
+		summarizeBy: none
+		sourceColumn: airline_iata
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Aerolínea'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 67a58054-c0a0-408d-8ff8-ef82fdb11f3e
+		summarizeBy: none
+		sourceColumn: airline_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Aerolínea' = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_airline_Table = gold_Schema{[Name="dim_airline",Kind="Table"]}[Data]
+				in
+				    dim_airline_Table
+

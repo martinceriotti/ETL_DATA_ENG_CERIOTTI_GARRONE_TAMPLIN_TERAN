@@ -6,7 +6,8 @@ y publica dos productos Gold: un **modelo estrella** para analítica de puntuali
 
 Integrantes: Ceriotti · Garrone · Tamplin · Terán
 
-> Consigna completa: [`docs/TPI - Consigna - Vuelos.pdf`](docs/TPI%20-%20Consigna%20-%20Vuelos.pdf)
+> Consigna completa: [`docs/TPI - Consigna - Vuelos.pdf`](docs/TPI%20-%20Consigna%20-%20Vuelos.pdf) ·
+> Paso a paso de la puesta en marcha (qué hicimos y por qué): [`docs/runbook.md`](docs/runbook.md)
 
 ## Arquitectura
 
@@ -28,7 +29,9 @@ Orquestado con un Lakeflow Job que ejecuta el código de este repositorio (Git f
 | `notebooks/` | Puntos de entrada delgados que usan las tareas del Job |
 | `conf/settings.toml` | Configuración por entorno (catálogo, rango de fechas, top N aeropuertos…) |
 | `tests/` | Pruebas `pytest` de la lógica de transformación |
-| `docs/` | Consigna, diagramas, decisiones y notas |
+| `docs/` | Consigna, runbook, decisiones y notas |
+| `scripts/` | Cliente externo de gold (`query_gold.py`) |
+| `tableros/` | Tablero Power BI (PBIP) sobre gold en DirectQuery |
 
 ## Configuración
 
@@ -60,7 +63,7 @@ con `notebooks/run_tests.py`.
    (estas dos pueden ir en paralelo). Controles en `silver.dq_results`.
 9. Correr `notebooks/gold/build_gold.py` con `unit=star` y luego `unit=ml`.
 10. Correr `notebooks/gold/analytics_queries.py` → las tres consultas de la consigna.
-11. Ejecutar el Job (pendiente de definir).
+11. Ejecutar el Lakeflow Job (pendiente).
 
 ## Acceso externo a gold (service principal)
 
@@ -75,7 +78,7 @@ filtrado se revoca sin afectar al resto.
    `sp-vuelos-lectura`. Copiar su **Application ID**.
 2. En el service principal, *Configurations*: habilitar **Databricks SQL access**.
 3. *Secrets → Generate secret*, con scope **`sql:read:restricted-query`** (sólo consultas SQL de lectura; no
-   todas las APIs) y vencimiento acotado al cuatrimestre: uno por integrante (se ve una sola vez; pasarlo por un canal seguro,
+   todas las APIs; **para Power BI hace falta el scope `sql` completo**) y vencimiento acotado al cuatrimestre: uno por integrante (se ve una sola vez; pasarlo por un canal seguro,
    nunca por el repo ni por chat).
 4. *SQL Warehouses → (warehouse serverless 2X-Small, auto-stop 10 min) → Permissions*: el service
    principal con **Can use**. En *Connection details* están el hostname y el HTTP path.

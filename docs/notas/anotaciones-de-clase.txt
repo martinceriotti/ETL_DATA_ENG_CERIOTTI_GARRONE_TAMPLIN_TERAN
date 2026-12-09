@@ -10,3 +10,26 @@ bronze.
 
 - correr un script que pueda acceder desde afuera. Puede ser con service principal. O Personal access token.
 
+Service principal:
+	Secret
+	<secreto: solo en .env / Power BI, nunca en el repo>
+	clientid
+	ecf3f638-498a-46e1-aef9-3513488ca469
+	scope sql:read:restricted-query
+	365 dias.
+
+Service Principal para Power BI
+	Secret
+		<secreto: solo en .env / Power BI, nunca en el repo>
+	Client ID
+		ecf3f638-498a-46e1-aef9-3513488ca469
+
+Conexion a DW
+Server hostname
+adb-7405616822843773.13.azuredatabricks.net
+Workspace ID
+7405616822843773
+HTTP path
+/sql/1.0/warehouses/53a89a2184687af1
+https://adb-7405616822843773.13.azuredatabricks.net/oidc
+jdbc:databricks://adb-7405616822843773.13.azuredatabricks.net:443/default;transportMode=http;ssl=1;AuthMech=3;httpPath=/sql/1.0/warehouses/53a89a2184687af1;

@@ -1,0 +1,27 @@
+model Model
+	culture: es-AR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-AR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Vuelos","Fecha","Aerolínea","Aeropuerto origen","Aeropuerto destino","Clima","ml_data_dictionary","ml_flight_delay_training","ml_row_accounting"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Vuelos
+ref table Fecha
+ref table 'Aerolínea'
+ref table 'Aeropuerto origen'
+ref table 'Aeropuerto destino'
+ref table Clima
+ref table ml_data_dictionary
+ref table ml_flight_delay_training
+ref table ml_row_accounting
+
+ref cultureInfo es-AR
+

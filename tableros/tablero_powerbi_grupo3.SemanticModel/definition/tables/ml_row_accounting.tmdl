@@ -1,0 +1,78 @@
+table ml_row_accounting
+	lineageTag: 668f1c8f-88a4-4d6a-bdee-0baf829d0d14
+
+	column batch_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 67ad6256-1ea2-408d-89de-e04c0c7c1a92
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: 89920861-1d89-4d33-9192-bced20b96a1e
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column end_date
+		dataType: dateTime
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: 980be8a0-d887-42bc-9d46-4663f8474c57
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reason
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: b469cbcd-2f7f-46b6-add6-e171fe748e07
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column included
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 6226f650-aca8-4f37-af6f-051e6cf2f195
+		summarizeBy: none
+		sourceColumn: included
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 36124d70-95c6-40a5-a4bf-e728193fa5ec
+		summarizeBy: sum
+		sourceColumn: rows
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ml_row_accounting = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    ml_row_accounting_Table = gold_Schema{[Name="ml_row_accounting",Kind="Table"]}[Data]
+				in
+				    ml_row_accounting_Table
+
+	annotation PBI_ResultType = Table
+

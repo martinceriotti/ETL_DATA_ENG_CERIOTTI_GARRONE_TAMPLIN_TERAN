@@ -1,0 +1,108 @@
+table 'Aeropuerto origen'
+	lineageTag: ab326ecd-276a-4c74-ae16-7bb01ab158e6
+
+	column airport_key
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 9df1b6cb-da4e-40c6-877d-098fd3c9f149
+		summarizeBy: sum
+		sourceColumn: orig_airport_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origen
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 5dda036d-2750-4764-bde7-95bbadf459f1
+		summarizeBy: none
+		sourceColumn: orig_airport_iata
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Aeropuerto origen'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 63fc7086-bab4-4346-aace-ce78a71176a0
+		summarizeBy: none
+		sourceColumn: orig_airport_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ciudad origen'
+		dataCategory: City
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 648e3bd0-68bf-4de0-b1a4-bbe645e530b7
+		summarizeBy: none
+		sourceColumn: orig_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado origen'
+		dataCategory: StateOrProvince
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: e14b76f1-064a-4096-b69c-c771e71f016d
+		summarizeBy: none
+		sourceColumn: orig_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		isHidden
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: f7820ac6-6c9c-4b9e-95e4-036889cfca7c
+		summarizeBy: none
+		sourceColumn: orig_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Latitud origen'
+		dataCategory: Latitude
+		summarizeBy: none
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 6bf101d4-8af6-447a-8ad0-68cf7538f60f
+		sourceColumn: orig_latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Longitud origen'
+		dataCategory: Longitude
+		summarizeBy: none
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 417c8adb-dc51-4cd6-9c79-7b7d5ef9708d
+		sourceColumn: orig_longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Origen con clima'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 8afdac3f-1e1a-46b3-af19-f475915f3cfc
+		summarizeBy: none
+		sourceColumn: orig_has_weather
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Aeropuerto origen' = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_airport_Table = gold_Schema{[Name="dim_airport",Kind="Table"]}[Data],
+				    Renombradas = Table.RenameColumns(dim_airport_Table, {{"airport_key", "orig_airport_key"}, {"airport_iata", "orig_airport_iata"}, {"airport_name", "orig_airport_name"}, {"city", "orig_city"}, {"state", "orig_state"}, {"country", "orig_country"}, {"latitude", "orig_latitude"}, {"longitude", "orig_longitude"}, {"has_weather", "orig_has_weather"}})
+				in
+				    Renombradas
+

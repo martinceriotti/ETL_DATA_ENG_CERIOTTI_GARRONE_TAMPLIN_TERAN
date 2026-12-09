@@ -1,0 +1,370 @@
+table ml_flight_delay_training
+	lineageTag: c5219a7e-88d4-49d8-bbd0-e84d7b86dc0b
+
+	measure 'Filas ML' = COUNTROWS ( ml_flight_delay_training )
+		formatString: #,0
+		displayFolder: ML
+		lineageTag: d34e69a6-6088-4350-b5fa-7f93611538f6
+
+	measure '% positivos ML' = AVERAGE ( ml_flight_delay_training[label_arr_delay_15] )
+		formatString: 0.0%
+		displayFolder: ML
+		lineageTag: f93ba28d-56ef-4fd6-b301-c808680c31dd
+
+	column flight_id
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 4294cd40-d679-4937-821e-600c3e8ff017
+		summarizeBy: sum
+		sourceColumn: flight_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column flight_date
+		dataType: dateTime
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: 45fa5559-7621-4cdf-afa2-b917d98fc5e0
+		summarizeBy: none
+		sourceColumn: flight_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column scheduled_departure_ts
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 3b4a4b15-6369-4f62-8b15-8f901f1b8f03
+		summarizeBy: none
+		sourceColumn: scheduled_departure_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column label_arr_delay_15
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: e0e6b570-46ae-4773-a555-60a1720afa0f
+		summarizeBy: sum
+		sourceColumn: label_arr_delay_15
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: f825425a-b9b4-481d-843a-052fa8ff85b6
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 139a7d60-e0cf-4cf6-b48f-13724f10dbdd
+		summarizeBy: sum
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 35a3be73-9e7d-4328-8441-ff65d33aa80b
+		summarizeBy: sum
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: da87090a-4cdb-4ec8-b763-8ab87c0da06c
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_holiday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 4524184f-4721-40df-8bf1-22d9e4813629
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_next_holiday
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 13293ee2-fa53-4bed-9af1-f44f3e57a5c1
+		summarizeBy: sum
+		sourceColumn: days_to_next_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_from_prev_holiday
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 0e2aba56-d863-4955-ba26-1c45dc520889
+		summarizeBy: sum
+		sourceColumn: days_from_prev_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column scheduled_departure_hour
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: db49f593-0b61-4a04-a0fc-3ddc65ec1eab
+		summarizeBy: sum
+		sourceColumn: scheduled_departure_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column scheduled_arrival_hour
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 8be41bb9-a8e2-4ee7-bae4-61b55d1f7ef6
+		summarizeBy: sum
+		sourceColumn: scheduled_arrival_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_iata
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 15480c4c-00f1-43ba-b2ef-c7c25b893bc2
+		summarizeBy: none
+		sourceColumn: airline_iata
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_airport
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: a354f7b7-1940-4eee-adb8-aeb8e2f7ce95
+		summarizeBy: none
+		sourceColumn: origin_airport
+
+		annotation SummarizationSetBy = Automatic
+
+	column destination_airport
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: dc3d2189-437f-4f99-b85e-63018508e93c
+		summarizeBy: none
+		sourceColumn: destination_airport
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_miles
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 66f2f7f5-131f-400a-b819-2ee94d57dd89
+		summarizeBy: sum
+		sourceColumn: distance_miles
+
+		annotation SummarizationSetBy = Automatic
+
+	column scheduled_time_min
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: fb8c444f-1c7c-48ea-bf94-068a286ccf39
+		summarizeBy: sum
+		sourceColumn: scheduled_time_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_temperature_c
+		dataType: double
+		sourceProviderType: double
+		lineageTag: b4ddd77b-cfd8-4451-bcdf-3a8ec1fde509
+		summarizeBy: sum
+		sourceColumn: origin_temperature_c
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_precipitation_mm
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 35ea5cdc-a641-4bff-8881-95397a48b6ed
+		summarizeBy: sum
+		sourceColumn: origin_precipitation_mm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_snowfall_cm
+		dataType: double
+		sourceProviderType: double
+		lineageTag: b7d2a18d-83a4-4873-99e0-47d7f8e4e6dd
+		summarizeBy: sum
+		sourceColumn: origin_snowfall_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_wind_speed_kmh
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 110cf8fa-09c2-415b-ad7e-c6d47fd09ef4
+		summarizeBy: sum
+		sourceColumn: origin_wind_speed_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_wind_gusts_kmh
+		dataType: double
+		sourceProviderType: double
+		lineageTag: e90164e8-26de-4d94-86f8-8be26f973ac9
+		summarizeBy: sum
+		sourceColumn: origin_wind_gusts_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_cloud_cover_pct
+		dataType: double
+		sourceProviderType: double
+		lineageTag: cdd81a5d-9586-4e1b-9288-f44e044e7de0
+		summarizeBy: sum
+		sourceColumn: origin_cloud_cover_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_precipitation_category
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 44d35c00-e34d-418a-ad5d-316b0cdf77fb
+		summarizeBy: none
+		sourceColumn: origin_precipitation_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_wind_category
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 638f0bff-3a15-4df5-a933-1b8806179fca
+		summarizeBy: none
+		sourceColumn: origin_wind_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_flights_hist
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: dd3ce468-03ad-4439-93e6-3ce69030448f
+		summarizeBy: sum
+		sourceColumn: airline_flights_hist
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_delay_rate_hist
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 28f78295-0e2e-40f7-b639-31abba302f19
+		summarizeBy: sum
+		sourceColumn: airline_delay_rate_hist
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origin_flights_hist
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: f43b0754-3436-4855-9ace-de3ee46c948c
+		summarizeBy: sum
+		sourceColumn: origin_flights_hist
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_delay_rate_hist
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 11d8b611-73d7-4903-bb4f-5b37cea7febb
+		summarizeBy: sum
+		sourceColumn: origin_delay_rate_hist
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column route_flights_hist
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 340b2907-903f-4de2-85d1-ae33820c7ded
+		summarizeBy: sum
+		sourceColumn: route_flights_hist
+
+		annotation SummarizationSetBy = Automatic
+
+	column route_delay_rate_hist
+		dataType: double
+		sourceProviderType: double
+		lineageTag: c256ab73-5634-4f52-8a6b-667efe3ae5e6
+		summarizeBy: sum
+		sourceColumn: route_delay_rate_hist
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column has_full_history
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 1f299a3e-70c8-4b54-8511-2ffa75af2d74
+		summarizeBy: none
+		sourceColumn: has_full_history
+
+		annotation SummarizationSetBy = Automatic
+
+	column split
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: e997cbec-d753-4ad8-a67f-426c6f0076fb
+		summarizeBy: none
+		sourceColumn: split
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ml_flight_delay_training = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    ml_flight_delay_training_Table = gold_Schema{[Name="ml_flight_delay_training",Kind="Table"]}[Data]
+				in
+				    ml_flight_delay_training_Table
+
+	annotation PBI_ResultType = Table
+

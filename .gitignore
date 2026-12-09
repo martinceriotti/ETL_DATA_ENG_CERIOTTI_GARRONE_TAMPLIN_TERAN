@@ -31,3 +31,8 @@ data/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Power BI (PBIP): archivos locales y caché; el .pbix quedó reemplazado por el proyecto PBIP
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix

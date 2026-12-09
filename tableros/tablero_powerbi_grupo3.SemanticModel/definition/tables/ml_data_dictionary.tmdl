@@ -1,0 +1,68 @@
+table ml_data_dictionary
+	lineageTag: b977c17a-9d77-4911-8e37-a3dfea2d707c
+
+	column column_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: f646a8a3-bc7d-4771-94fc-2e8ae71ddc4a
+		summarizeBy: none
+		sourceColumn: column_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column role
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 36c955b1-c242-40a0-a9ce-ee93a735ccea
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_type
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 59c77d37-ebe9-4348-b282-0d23f5b41157
+		summarizeBy: none
+		sourceColumn: data_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column description
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: cc4e65bd-f0b1-42ba-9277-0c2a09653d9e
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: a242340d-6ba7-4bd1-9819-d9c8abb77a51
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column availability
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 7a64d7cc-759a-43d7-8538-85368f57359c
+		summarizeBy: none
+		sourceColumn: availability
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ml_data_dictionary = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    ml_data_dictionary_Table = gold_Schema{[Name="ml_data_dictionary",Kind="Table"]}[Data]
+				in
+				    ml_data_dictionary_Table
+

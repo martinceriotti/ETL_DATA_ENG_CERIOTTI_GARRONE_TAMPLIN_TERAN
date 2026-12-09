@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "tablero_powerbi_grupo3"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "01de3b91-1fe0-4fe2-bf10-1d957cb35913"
+  }
+}

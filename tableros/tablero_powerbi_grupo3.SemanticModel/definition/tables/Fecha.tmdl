@@ -1,0 +1,172 @@
+table Fecha
+	dataCategory: Time
+	lineageTag: 5ada72af-8979-4851-bfc3-109415c9b4c7
+
+	column Mes = SWITCH ( Fecha[N° mes], 1, "Ene", 2, "Feb", 3, "Mar", 4, "Abr", 5, "May", 6, "Jun", 7, "Jul", 8, "Ago", 9, "Sep", 10, "Oct", 11, "Nov", 12, "Dic" )
+		dataType: string
+		summarizeBy: none
+		lineageTag: 6a1109e2-4040-4084-9fc1-3b908679f9b0
+		sortByColumn: 'N° mes'
+
+	column 'Día de la semana' = SWITCH ( Fecha[N° día semana], 1, "Lun", 2, "Mar", 3, "Mié", 4, "Jue", 5, "Vie", 6, "Sáb", 7, "Dom" )
+		dataType: string
+		summarizeBy: none
+		lineageTag: 5774e825-4c97-427c-b9a3-aba64e2b1d00
+		sortByColumn: 'N° día semana'
+
+	column date_key
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: ebddcd5e-fe78-4100-95ae-38afc40a15e4
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		isKey
+		formatString: dd/mm/yyyy
+		dataType: dateTime
+		sourceProviderType: date
+		lineageTag: 75703463-297c-4673-b94e-ecac0acceb16
+		summarizeBy: none
+		sourceColumn: full_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Año'
+		summarizeBy: none
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: b601e57a-5ccd-44f5-ba72-ec875b9945f2
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		summarizeBy: none
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: ff4acfae-ee5d-40a5-939c-2398e66cd413
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'N° mes'
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: af6b8914-c75c-4966-8790-f1e99603fff7
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		isHidden
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: f6f81c84-63de-4de0-992c-d3717d7b446c
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Día del mes'
+		summarizeBy: none
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 3543fe1b-9707-4965-905a-1d547dbaeee5
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'N° día semana'
+		summarizeBy: none
+		isHidden
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 05177899-d34e-4d60-a1af-b53d1065ebf8
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		isHidden
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 5966c3f8-8c4d-4ffb-945a-4f23f96a89b0
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fin de semana'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: e6c72b90-986f-42ad-b327-2b27c21481b2
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column Feriado
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 6d0a077b-054e-4d18-acd6-57a8f6fdc4c4
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre del feriado'
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: dfeb1737-ff3b-40e1-8f91-796774ba6f0a
+		summarizeBy: none
+		sourceColumn: holiday_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Días al próximo feriado'
+		summarizeBy: none
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 5dea36fd-c39b-4782-974f-d55daae0bed9
+		sourceColumn: days_to_next_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Días desde el feriado anterior'
+		summarizeBy: none
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 07d70948-eeda-4d32-a113-272144e68a4e
+		sourceColumn: days_from_prev_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fecha = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Databricks.Catalogs("adb-7405616822843773.13.azuredatabricks.net", "/sql/1.0/warehouses/53a89a2184687af1", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation=null, Protocol=null]),
+				    grupo_3_flights_Database = Origen{[Name="grupo_3_flights",Kind="Database"]}[Data],
+				    gold_Schema = grupo_3_flights_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_date_Table = gold_Schema{[Name="dim_date",Kind="Table"]}[Data]
+				in
+				    dim_date_Table
+

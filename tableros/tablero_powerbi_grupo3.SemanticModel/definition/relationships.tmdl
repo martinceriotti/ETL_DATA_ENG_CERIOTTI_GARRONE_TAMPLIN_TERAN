@@ -1,0 +1,25 @@
+relationship d642a270-f2f5-4a59-ada7-cf27dee33959
+	relyOnReferentialIntegrity
+	fromColumn: Vuelos.date_key
+	toColumn: Fecha.date_key
+
+relationship 95a8db9b-6ccc-4116-a9af-a198edf353e7
+	relyOnReferentialIntegrity
+	fromColumn: Vuelos.airline_key
+	toColumn: 'Aerolínea'.airline_key
+
+relationship 2b577380-5905-4b96-9cf2-24d344992bcb
+	relyOnReferentialIntegrity
+	fromColumn: Vuelos.origin_airport_key
+	toColumn: 'Aeropuerto origen'.airport_key
+
+relationship 06f8668e-c050-4eb0-8ee2-b5cb3fc7777b
+	relyOnReferentialIntegrity
+	fromColumn: Vuelos.destination_airport_key
+	toColumn: 'Aeropuerto destino'.airport_key
+
+relationship 645b8b93-72f6-43eb-96ee-f1aee56a294a
+	relyOnReferentialIntegrity
+	fromColumn: Vuelos.weather_key
+	toColumn: Clima.weather_key
+
