@@ -239,6 +239,35 @@ reporte en PBIR, todo como texto versionable.
 **Paso manual previo (solo para `source=git`):** vincular la cuenta de GitHub en *Settings → Linked accounts*.
 Sin esa vinculación, usar `source=workspace`, que toma el Git folder tal como está.
 
+
+### 8.1 Parámetros: para qué sirve cada uno
+
+Los parámetros del Job llegan a todas las tareas. Si un parámetro queda vacío, se usa el valor de
+`conf/settings.toml` para el entorno elegido.
+
+| Parámetro | Default | Qué hace | Por qué |
+|---|---|---|---|
+| `env` | `dev` | Elige la sección `[dev]` o `[prod]` de `settings.toml`: catálogo, umbrales de calidad, lectores de gold. | El mismo código corre en otro entorno sin modificarlo. |
+| `catalog` | el del `env` | Cambia el catálogo para una sola corrida. | Probar en un catálogo de pruebas sin tocar el bueno. |
+| `start_date` / `end_date` | todo 2015 | Rango de fechas que **se procesa y se reemplaza** (ver abajo). | Reprocesar un tramo sin duplicar filas ni tocar el resto. |
+| `batch_id` | `{{job.run_id}}` (parámetro de cada tarea) | Identificador de la corrida. Se guarda en `silver.dq_results`, `bronze.ingest_log` y el linaje de bronze. | Saber qué corrida cargó cada dato y qué controles pasó. Un *repair run* conserva el mismo id. Una corrida manual genera `manual-xxxx`. |
+| `unit` | fijo por tarea | Qué parte construye el notebook. Silver: `flights`, `weather`, `holidays`. Gold: `star`, `ml`. | Un notebook por capa y una tarea por parte: si falla una, se reintenta o se repara solo esa. |
+| `gold_readers` | el de `settings.toml` | A quién se le da lectura sobre gold, separado por comas. Lo usa `gold_star`. | Hoy es el service principal; se puede sumar a la cátedra. |
+| `top_n_airports` / `force_refresh` | 50 / `false` | Cuántos aeropuertos se piden a Open-Meteo y si se ignora la caché. | Solo para el clima en bronze; no afectan silver ni gold. |
+| `fail_at` / `task_name` | vacío / `{{task.name}}` | La tarea cuyo nombre coincide con `fail_at` falla antes de escribir. | Demo del *repair run*. |
+
+**Cómo usa el rango cada tabla**
+
+| Tablas | Con `start_date` / `end_date` |
+|---|---|
+| `silver.flights`, `silver.weather_hourly`, `gold.fact_flights`, `gold.ml_flight_delay_training` | Se leen solo esas fechas y se reemplaza solo ese tramo (`replaceWhere`). |
+| Tablas chicas: aerolíneas, aeropuertos, mapa de códigos, feriados, dimensiones, contabilidad de ML | Se reconstruyen completas siempre: son baratas y así quedan coherentes. |
+| Controles de calidad | Se calculan sobre el rango. Por ejemplo, el control de horas de clima espera días × 24. |
+| Historial de ML (28 días) | Se calcula con todo silver aunque el rango sea corto. Así el 1 de marzo tiene el historial de febrero. |
+
+Ejemplo: si llega una corrección de marzo, se corre el Job con `start_date=2015-03-01` y
+`end_date=2015-03-31`. Se reprocesa solo marzo, sin duplicar filas y sin tocar el resto del año.
+
 ---
 
 ## 9. Orden de ejecución manual (sin Job)
