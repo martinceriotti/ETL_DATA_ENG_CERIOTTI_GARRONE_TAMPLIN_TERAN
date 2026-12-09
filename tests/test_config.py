@@ -34,3 +34,10 @@ def test_invalid_range_fails():
 def test_unknown_env_fails():
     with pytest.raises(ValueError):
         load_settings("staging")
+
+
+def test_gold_readers_from_job_param_is_list():
+    s = load_settings("dev", {"gold_readers": "profes@austral.edu.ar, 1234-abcd"})
+    assert s.gold_readers == ("profes@austral.edu.ar", "1234-abcd")
+    assert load_settings("prod").gold_readers == ()
+    assert len(load_settings("dev").gold_readers) == 1  # service principal de lectura

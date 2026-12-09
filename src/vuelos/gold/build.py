@@ -109,13 +109,14 @@ def _flights_with_weather(spark: SparkSession, settings: Settings) -> DataFrame:
 
 
 def grant_readers(spark: SparkSession, settings: Settings) -> None:
-    who = settings.gold_readers.strip()
-    if not who:
+    """Lectura sobre gold para cada principal de gold_readers (usuario, grupo o Application ID de un SP)."""
+    if not settings.gold_readers:
         print("gold_readers vacío: no se otorgan permisos de lectura.")
         return
-    spark.sql(f"GRANT USE CATALOG ON CATALOG {settings.catalog} TO `{who}`")
-    spark.sql(f"GRANT USE SCHEMA, SELECT ON SCHEMA {settings.gold} TO `{who}`")
-    print(f"SELECT sobre {settings.gold} otorgado a {who}.")
+    for who in settings.gold_readers:
+        spark.sql(f"GRANT USE CATALOG ON CATALOG {settings.catalog} TO `{who}`")
+        spark.sql(f"GRANT USE SCHEMA, SELECT ON SCHEMA {settings.gold} TO `{who}`")
+        print(f"USE CATALOG + USE SCHEMA + SELECT sobre {settings.gold} otorgado a {who}.")
 
 
 # --- Gold A ---------------------------------------------------------------

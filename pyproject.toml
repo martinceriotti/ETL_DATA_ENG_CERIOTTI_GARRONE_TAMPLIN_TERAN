@@ -16,6 +16,8 @@ dependencies = [
 # pyspark ya viene en Databricks; sólo hace falta para tests de Spark fuera del workspace
 spark = ["pyspark>=3.5"]
 dev = ["pytest>=8"]
+# acceso externo a gold (scripts/query_gold.py): SQL Warehouse con service principal OAuth M2M
+client = ["databricks-sql-connector>=3.0", "databricks-sdk>=0.170", "python-dotenv>=1.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

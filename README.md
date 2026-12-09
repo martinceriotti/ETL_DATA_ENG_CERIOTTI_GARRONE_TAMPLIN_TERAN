@@ -62,6 +62,44 @@ con `notebooks/run_tests.py`.
 10. Correr `notebooks/gold/analytics_queries.py` → las tres consultas de la consigna.
 11. Ejecutar el Job (pendiente de definir).
 
+## Acceso externo a gold (service principal)
+
+Gold se lee desde fuera de Databricks a través de un **SQL Warehouse** con un **service principal**
+(OAuth máquina a máquina) que sólo tiene lectura sobre `gold`: no puede ver bronze ni silver, ni
+modificar nada. Cada integrante usa su propio secreto OAuth del mismo service principal, así un secreto
+filtrado se revoca sin afectar al resto.
+
+**Configuración en Databricks (una vez, la hace un admin del workspace):**
+
+1. *Settings → Workspace admin → Identity and access → Service principals → Add → Add new*:
+   `sp-vuelos-lectura`. Copiar su **Application ID**.
+2. En el service principal, *Configurations*: habilitar **Databricks SQL access**.
+3. *Secrets → Generate secret*, con scope **`sql:read:restricted-query`** (sólo consultas SQL de lectura; no
+   todas las APIs) y vencimiento acotado al cuatrimestre: uno por integrante (se ve una sola vez; pasarlo por un canal seguro,
+   nunca por el repo ni por chat).
+4. *SQL Warehouses → (warehouse serverless 2X-Small, auto-stop 10 min) → Permissions*: el service
+   principal con **Can use**. En *Connection details* están el hostname y el HTTP path.
+5. Permisos de Unity Catalog: correr `notebooks/gold/build_gold.py` (`unit=star`) con
+   `gold_readers = <Application ID>` (admite varios separados por coma, p. ej. también la cátedra), o a mano:
+   ```sql
+   GRANT USE CATALOG ON CATALOG grupo_3_flights TO `<Application ID>`;
+   GRANT USE SCHEMA, SELECT ON SCHEMA grupo_3_flights.gold TO `<Application ID>`;
+   ```
+
+**Uso (cada integrante):**
+
+```bash
+pip install -e ".[client]"
+cp .env.example .env        # completar hostname, HTTP path, client id y su secreto
+python scripts/query_gold.py                      # las 3 consultas de la consigna
+python scripts/query_gold.py --query 3 --csv-dir out
+python scripts/query_gold.py --sql "SELECT * FROM grupo_3_flights.gold.dim_airline"
+```
+
+Para comprobar el mínimo privilegio: `--sql "SELECT * FROM grupo_3_flights.silver.flights LIMIT 1"`
+debe fallar por permisos. El mismo hostname/HTTP path y credenciales sirven para Power BI o DBeaver
+(JDBC/ODBC con OAuth M2M).
+
 ## Decisiones
 
 ### Bronze · CSV de Kaggle

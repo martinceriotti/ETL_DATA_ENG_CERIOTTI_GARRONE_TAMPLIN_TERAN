@@ -11,6 +11,7 @@ dist/
 # Entorno / secretos (nunca al repo)
 .env
 .env.*
+!.env.example
 *.pem
 .databrickscfg
 kaggle.json

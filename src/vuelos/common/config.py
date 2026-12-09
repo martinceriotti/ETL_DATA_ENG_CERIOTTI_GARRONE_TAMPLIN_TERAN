@@ -27,7 +27,7 @@ class Settings:
     ml_validation_start: date
     ml_test_start: date
     ml_history_days: int
-    gold_readers: str
+    gold_readers: tuple[str, ...]
     max_minute_api_weight: int
     weather_batch_size: int
     extra: dict[str, Any] = field(default_factory=dict)
@@ -59,7 +59,7 @@ def _coerce(key: str, value: Any) -> Any:
         return int(value)
     if key == "dq_max_unresolved_ratio" and isinstance(value, str):
         return float(value)
-    if key == "weather_hourly_vars":
+    if key in ("weather_hourly_vars", "gold_readers"):
         if isinstance(value, str):
             value = [v.strip() for v in value.split(",") if v.strip()]
         return tuple(value)

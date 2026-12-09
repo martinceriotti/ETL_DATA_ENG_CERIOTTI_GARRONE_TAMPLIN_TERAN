@@ -18,7 +18,9 @@ weather_hourly_vars = [
 ml_validation_start = "2015-09-01"  # train: < esta fecha
 ml_test_start = "2015-11-01"        # validation: [ml_validation_start, ml_test_start); test: >= esta fecha
 ml_history_days = 28                # días previos (sin contar el del vuelo) para tasas históricas
-gold_readers = ""                   # usuario o grupo con SELECT sobre gold (cátedra); vacío = no se otorga
+# Principals con lectura sobre gold (cátedra, service principal de acceso externo), separados por coma.
+# Usuario/grupo por nombre; service principal por su Application ID. Vacío = no se otorga nada.
+gold_readers = ""
 weather_api_url = "https://archive-api.open-meteo.com/v1/archive"
 holidays_api_url = "https://date.nager.at/api/v3/PublicHolidays/{year}/US"
 dq_max_unresolved_ratio = 0.01      # silver: máx. fracción de vuelos con aeropuerto sin resolver/sin dimensión
@@ -28,6 +30,8 @@ weather_batch_size = 10             # coordenadas por llamada a Open-Meteo
 
 [dev]
 catalog = "grupo_3_flights"
+# sp-vuelos-lectura (service principal de acceso externo, sólo lectura de gold). El Application ID no es secreto.
+gold_readers = "ecf3f638-498a-46e1-aef9-3513488ca469"
 
 [prod]
 catalog = "vuelos_prod"
