@@ -31,6 +31,16 @@ os.makedirs(os.environ["VUELOS_TEST_DIR"], exist_ok=True)
 
 # COMMAND ----------
 
+# Falla controlada para la demo de repair run (el Job pasa fail_at y task_name).
+dbutils.widgets.text("fail_at", "")
+dbutils.widgets.text("task_name", "")
+
+from vuelos.common.failpoint import maybe_fail
+
+maybe_fail(dbutils.widgets.get("task_name"), dbutils.widgets.get("fail_at"))
+
+# COMMAND ----------
+
 # pytest corre dentro del proceso del notebook: si el paquete o los tests ya se importaron
 # (corrida anterior, antes de un pull), Python reutiliza la versión vieja de sys.modules.
 for name in list(sys.modules):

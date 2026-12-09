@@ -63,7 +63,33 @@ con `notebooks/run_tests.py`.
    (estas dos pueden ir en paralelo). Controles en `silver.dq_results`.
 9. Correr `notebooks/gold/build_gold.py` con `unit=star` y luego `unit=ml`.
 10. Correr `notebooks/gold/analytics_queries.py` → las tres consultas de la consigna.
-11. Ejecutar el Lakeflow Job (pendiente).
+11. Crear el Job con `notebooks/jobs/create_job.py` y ejecutarlo (ver [Orquestación](#orquestación-lakeflow-job)).
+
+## Orquestación (Lakeflow Job)
+
+El Job está definido como código en `src/vuelos/jobs/definition.py` (testeado en `tests/test_job_definition.py`)
+y se crea o actualiza corriendo `notebooks/jobs/create_job.py`: si ya existe un Job con el mismo nombre lo
+reemplaza, así la definición del repo es la única fuente de verdad.
+
+```
+tests ─┬─ bronze_files ─┬─ bronze_weather ──┐
+       │                └─ silver_flights ──┼─ silver_weather ─┐
+       └─ bronze_holidays ─ silver_holidays ─────────────────┴─ gold_star ─┬─ gold_ml
+                                                                            └─ analytics_queries
+```
+
+| Requisito | Cómo |
+|---|---|
+| Parametrizado | Parámetros del Job `env`, `catalog`, `start_date`, `end_date`, `top_n_airports`, `force_refresh`, `gold_readers`, `fail_at` (vacío = valor de `conf/settings.toml`). `batch_id = {{job.run_id}}` en todas las tareas. |
+| Re-ejecutable sin duplicar | Overwrite / `replaceWhere` por rango en cada capa; caché del clima por aeropuerto y rango. |
+| Reintentos | Por tarea, con espera; más reintentos y espera más larga en las APIs (clima 3 × 5 min). Los tests no se reintentan. |
+| Repair run | Correr con `fail_at=silver_flights` (o cualquier tarea): falla antes de escribir. *Repair run* con `fail_at` vacío re-ejecuta sólo esa tarea y las siguientes, con el mismo `batch_id`. |
+| Tags | `proyecto`, `grupo`, `entorno`, `arquitectura`. |
+| Trigger | Programado todos los días 6:00 (Buenos Aires) o *file arrival* sobre el Volume `rawdata`; se crea **pausado**. |
+| Otros | `max_concurrent_runs = 1` con cola, timeouts por tarea, alerta por duración y mail ante fallas. |
+
+Fuente del código: `source=git` hace checkout de `main` en cada corrida (requiere la cuenta de GitHub vinculada
+en *Settings → Linked accounts*); `source=workspace` usa el Git folder tal como está.
 
 ## Acceso externo a gold (service principal)
 

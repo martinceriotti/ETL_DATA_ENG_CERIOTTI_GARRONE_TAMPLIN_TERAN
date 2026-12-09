@@ -212,7 +212,38 @@ reporte en PBIR, todo como texto versionable.
 
 ---
 
-## 8. Orden de ejecución de punta a punta
+## 8. Orquestación con Lakeflow Job
+
+**Qué hicimos**
+1. Definimos el Job como código en `src/vuelos/jobs/definition.py`: tareas, dependencias, parámetros,
+   reintentos, timeouts, tags y trigger. `tests/test_job_definition.py` verifica que el DAG no tenga ciclos,
+   que cada notebook exista y que se respete el orden de las capas.
+2. Corrimos `notebooks/jobs/create_job.py` (widgets: `env`, `source`, `trigger`, `notify_emails`, `run_now`).
+   Crea el Job `tpi-vuelos-pipeline-<env>` o lo actualiza si ya existe.
+3. Corrida completa desde la UI del Job (*Run now*).
+4. Demo de repair run:
+   - *Run now with different parameters* con `fail_at=silver_flights`: falla esa tarea y se saltean las
+     que dependen de ella.
+   - *Repair run* con `fail_at` vacío: re-ejecuta solo lo que faltó, con el mismo `batch_id`.
+
+**Por qué**
+- La definición en el repo es la única fuente de verdad: versionada, revisada en commits y testeada.
+  Volver a correr el notebook deja el Job igual a la definición.
+- Las tareas de capas distintas dependen entre sí, pero las independientes corren en paralelo
+  (feriados en paralelo con los CSV y el clima).
+- Los reintentos son más largos en las APIs externas. Como el clima tiene caché, reintentar solo pide lo
+  que falta.
+- `max_concurrent_runs = 1`: dos corridas a la vez escribirían las mismas tablas.
+- El trigger se crea pausado para no generar costo sin querer.
+
+**Paso manual previo (solo para `source=git`):** vincular la cuenta de GitHub en *Settings → Linked accounts*.
+Sin esa vinculación, usar `source=workspace`, que toma el Git folder tal como está.
+
+---
+
+## 9. Orden de ejecución manual (sin Job)
+
+Sirve para depurar una tarea suelta.
 
 | # | Notebook | Parámetros | Resultado |
 |---|---|---|---|
@@ -225,17 +256,3 @@ reporte en PBIR, todo como texto versionable.
 | 7 | `notebooks/gold/build_gold.py` | `unit=star` | modelo estrella y grants a `gold_readers` |
 | 8 | `notebooks/gold/build_gold.py` | `unit=ml` | `gold.ml_flight_delay_training`, `ml_row_accounting` y diccionario |
 | 9 | `notebooks/gold/analytics_queries.py` | — | las tres consultas de la consigna |
-
-Hasta ahora estos pasos se corrieron a mano. El Lakeflow Job que los orquesta todavía falta; ver la
-sección 9.
-
----
-
-## 9. Pendiente
-
-- **Lakeflow Job** que ejecute el orden de la sección 8 desde el Git folder. Tiene que llevar:
-  - parámetros (`env`, `catalog`, `start_date`, `end_date`);
-  - `batch_id = {{job.run_id}}`;
-  - reintentos y timeouts por tarea;
-  - tags y un trigger;
-  - una demo de *repair run*.

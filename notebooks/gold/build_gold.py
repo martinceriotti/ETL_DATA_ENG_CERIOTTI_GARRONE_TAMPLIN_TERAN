@@ -39,6 +39,16 @@ print(f"Unidad: {unit} | catálogo: {settings.catalog} | rango: {settings.start_
 
 # COMMAND ----------
 
+# Falla controlada para la demo de repair run (el Job pasa fail_at y task_name).
+dbutils.widgets.text("fail_at", "")
+dbutils.widgets.text("task_name", "")
+
+from vuelos.common.failpoint import maybe_fail
+
+maybe_fail(dbutils.widgets.get("task_name"), dbutils.widgets.get("fail_at"))
+
+# COMMAND ----------
+
 results = run(spark, settings, batch_id, unit)  # asignado para que el notebook no imprima la lista
 
 # COMMAND ----------

@@ -37,6 +37,16 @@ print(f"Catálogo: {settings.catalog} | rango: {settings.start_date} → {settin
 
 # COMMAND ----------
 
+# Falla controlada para la demo de repair run (el Job pasa fail_at y task_name).
+dbutils.widgets.text("fail_at", "")
+dbutils.widgets.text("task_name", "")
+
+from vuelos.common.failpoint import maybe_fail
+
+maybe_fail(dbutils.widgets.get("task_name"), dbutils.widgets.get("fail_at"))
+
+# COMMAND ----------
+
 result = ingest_weather(spark, settings, batch_id, force_refresh=dbutils.widgets.get("force_refresh") == "true")
 print(f"{result.source}: {result.status} | cargados={result.rows_loaded} | rechazados={result.rows_rejected}")
 

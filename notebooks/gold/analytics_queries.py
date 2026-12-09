@@ -25,6 +25,16 @@ settings = load_settings(dbutils.widgets.get("env"), {"catalog": dbutils.widgets
 
 # COMMAND ----------
 
+# Falla controlada para la demo de repair run (el Job pasa fail_at y task_name).
+dbutils.widgets.text("fail_at", "")
+dbutils.widgets.text("task_name", "")
+
+from vuelos.common.failpoint import maybe_fail
+
+maybe_fail(dbutils.widgets.get("task_name"), dbutils.widgets.get("fail_at"))
+
+# COMMAND ----------
+
 for title, build_sql in QUERIES.items():
     sql = build_sql(settings.gold)
     print(f"{title}\n{sql}")

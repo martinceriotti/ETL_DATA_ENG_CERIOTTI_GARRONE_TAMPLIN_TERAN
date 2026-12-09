@@ -33,6 +33,16 @@ print(f"Catálogo: {settings.catalog} | rango: {settings.start_date} → {settin
 
 # COMMAND ----------
 
+# Falla controlada para la demo de repair run (el Job pasa fail_at y task_name).
+dbutils.widgets.text("fail_at", "")
+dbutils.widgets.text("task_name", "")
+
+from vuelos.common.failpoint import maybe_fail
+
+maybe_fail(dbutils.widgets.get("task_name"), dbutils.widgets.get("fail_at"))
+
+# COMMAND ----------
+
 result = ingest_holidays(spark, settings, batch_id)
 print(f"{result.source}: {result.status} | años cargados={result.rows_loaded} | rechazados={result.rows_rejected}")
 

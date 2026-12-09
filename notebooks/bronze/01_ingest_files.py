@@ -31,6 +31,16 @@ print(f"Catálogo: {settings.catalog} | origen: {settings.landing_path} | lote: 
 
 # COMMAND ----------
 
+# Falla controlada para la demo de repair run (el Job pasa fail_at y task_name).
+dbutils.widgets.text("fail_at", "")
+dbutils.widgets.text("task_name", "")
+
+from vuelos.common.failpoint import maybe_fail
+
+maybe_fail(dbutils.widgets.get("task_name"), dbutils.widgets.get("fail_at"))
+
+# COMMAND ----------
+
 results = ingest_all(spark, settings, batch_id)
 for r in results:
     print(f"{r.source:<10} {r.status:<8} cargadas={r.rows_loaded:>10,} rechazadas={r.rows_rejected:>6,}")
